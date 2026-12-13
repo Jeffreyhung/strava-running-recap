@@ -452,7 +452,7 @@ function draw(list,year,name,th){
  st.forEach(([v,l],i)=>{const x=P+i*cw;c.fillStyle=th.ink;c.font=`700 40px ${FN}`;c.fillText(v,x,T+238);
   c.fillStyle=th.mut;c.font=`300 18px ${F}`;c.fillText(l,x,T+190)});
  rule(T+264);
- const M=S.maxR||15,many=races.length>8,rh=many?26:30,fz=many?17:19,dw=many?72:84,to=many?88:96,nc=races.length<=4?1:2,shown=Math.min(races.length,M),rs=races.slice(0,races.length>M?M-1:M),
+ const M=S.maxR||16,many=races.length>8,rh=many?26:30,fz=many?17:19,dw=many?72:84,to=many?88:96,nc=races.length<=4?1:2,shown=Math.min(races.length,M),rs=races.slice(0,races.length>M?M-1:M),
   stripH=races.length?46+Math.ceil(shown/nc)*rh:0,sTop=B-134-stripH;
  const gx=P,gy=T+288,gw=W-2*P,gh=(races.length?sTop-40:B-150)-gy,sh=list.filter(r=>r.shape);
  if(sh.length){
