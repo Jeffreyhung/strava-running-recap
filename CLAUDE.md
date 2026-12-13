@@ -1,6 +1,6 @@
 # Running Recap
 
-A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a 1080×1350 "Running Recap" poster of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on Vercel as a static site.
+A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a "Running Recap" poster (Post 1080×1350, Story 1080×1920 with IG safe margins, or Square 1080×1080) of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on Vercel as a static site.
 
 ## Layout
 
@@ -15,7 +15,7 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 4. Parsers — `parseGPX`, `parseTCX` (regex based, fast on big files) and `parseFIT` (binary: record msg 20, session 18, sport 12; handles compressed timestamp headers and chained FIT files).
 5. `csvMeta` — reads `activities.csv`: activity type, name, date, distance (prefers the metres column), moving time (`secs`) and elapsed time (`el`). Running is decided by `RUN_RE` on the CSV type, else the file's sport.
 6. `load()` — merges CSV metadata with parsed files; runs without GPS (treadmill) count in totals but get no route tile. `raceGuess` auto-marks races from names (`RACE_RE`) or a Workout Type column.
-7. `draw()` — paints the poster on `#cv`. Sections top to bottom: title (`#title`, default "Running Recap") + year (Inter 800), first–latest run range, 4 stats (label above number), route grid with cell lines and race highlight, Race days list (date · name · moving time · km; 1 column ≤4 races, else 2, max 8), Monthly mileage bars with km labels and MMM months.
+7. `draw()` — paints the poster on `#cv`, sized from `SIZES[size]`; vertical layout hangs from `T` (top, after the size's safe margin) and `B` (bottom). Sections top to bottom: title (`#title`, default "Running Recap") + year (Inter 800), first–latest run range, 4 stats (label above number), route grid with cell lines and race highlight, Race days list (date · name · moving time · km; 1 column ≤4 races, else 2, max 8), Monthly mileage bars with km labels and MMM months.
 8. Controls + `render()` — preview is an `<img>` from `canvas.toBlob` so phones can long-press save; the Save button downloads a PNG.
 
 ## Conventions
