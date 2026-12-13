@@ -9,7 +9,7 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 
 ## Script sections (inside `index.html`, in order)
 
-1. `THEMES` — poster palettes. Keys: `bg`, `ink` (text), `mut` (labels/grid lines), `route` (normal route stroke), `acc` (race cell fill + accent), `rs` (route stroke inside a race cell), `ha` (race cell fill alpha), `rd` (race-day date colour, falls back to `acc`), `bar` (monthly bars). Default theme is `black`.
+1. `THEMES` — poster palettes. Keys: `bg`, `ink` (text), `mut` (labels/grid lines), `route` (normal route stroke), `acc` (race cell fill + accent), `rs` (route stroke inside a race cell), `ha` (race cell fill alpha), `rd` (race-day date colour, falls back to `acc`), `bar` (monthly bars), optional `gbg` (grid cell background) and `gl` (grid line colour). Default theme is `black`.
 2. Race state — `marks` (race on/off), `names` (custom race names), `times` (custom finish times), each in localStorage keyed by the activity start timestamp (`String(+date)`). Keys: `poster-races`, `poster-race-names`, `poster-race-times`. Keep these keys stable so people's saved edits keep loading.
 3. ZIP reader — reads only the central directory and the needed entries via `Blob.slice`, inflates with `DecompressionStream('deflate-raw')`. ZIP64 supported.
 4. Parsers — `parseGPX`, `parseTCX` (regex based, fast on big files) and `parseFIT` (binary: record msg 20, session 18, sport 12; handles compressed timestamp headers and chained FIT files).
