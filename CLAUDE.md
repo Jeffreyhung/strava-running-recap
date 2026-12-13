@@ -1,6 +1,6 @@
 # Running Recap
 
-A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a "Running Recap" poster (Post 1080×1350, Story 1080×1920 with IG safe margins, or Square 1080×1080) of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on Vercel as a static site.
+A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a "Running Recap" poster (Post 1080×1350, Story 1080×1920, or Square 1080×1080) of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on Vercel as a static site, with Vercel Web Analytics (page views and visitors) via the `/_vercel/insights/script.js` tag in `<head>`; Web Analytics must be enabled for the project in the Vercel dashboard. Custom events need a Pro plan, so none are sent.
 
 ## Layout
 
