@@ -23,13 +23,18 @@ button,input,select{font:inherit;font-size:16px;color:inherit}
 <body>
 <style>
 header{background:var(--red);color:#fff7f0}
-header div{max-width:1320px;margin:auto;padding:22px 20px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+header>div{max-width:1320px;margin:auto;padding:22px 20px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
 header h1{font-size:clamp(28px,4vw,40px);font-weight:800}
-header p{margin:0;max-width:60ch;opacity:.92}
+header p{margin:0;max-width:60ch;opacity:.92;flex:1 1 300px}
+@media(max-width:700px){header .lang{order:1}header p{order:2;flex-basis:100%}}
+.lang{margin-left:auto;display:flex;border:1px solid rgba(255,247,240,.6);border-radius:22px;overflow:hidden;align-self:center}
+.lang button{height:38px;min-width:52px;padding:0 14px;border:0;background:none;color:#fff7f0;font-weight:700;cursor:pointer;font-size:15px}
+.lang button[aria-pressed=true]{background:#fff7f0;color:var(--red)}
 </style>
 <header><div>
 <h1>Running Recap</h1>
-<p>ใส่ไฟล์ ZIP ที่ Strava ส่งมาทางอีเมล แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งในปีนั้น</p>
+<p data-i="sub">ใส่ไฟล์ ZIP ที่ Strava ส่งมาทางอีเมล แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งในปีนั้น</p>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-l="th" aria-pressed="true">ไทย</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
 </div></header>
 
 <style>
@@ -92,48 +97,48 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 </style>
 <main>
 <section class="panel" id="s-data">
-<h2><i>1</i>ไฟล์จาก Strava</h2>
+<h2><i>1</i><span data-i="s1">ไฟล์จาก Strava</span></h2>
 <details class="how" id="howto" open>
-<summary>ยังไม่มีไฟล์? วิธีโหลดข้อมูลจาก Strava</summary>
+<summary data-i="how">ยังไม่มีไฟล์? วิธีโหลดข้อมูลจาก Strava</summary>
 <ol>
-<li><span>เปิด <a href="https://www.strava.com">strava.com</a> ใน<b>เบราว์เซอร์</b> (Chrome, Safari) แล้วล็อกอิน <b>ทำในแอป Strava ไม่ได้</b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์</span></li>
-<li><span>กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ <b>Settings</b> และ <b>My Account</b></span></li>
-<li><span>หาหัวข้อ <b>Download or Delete Your Account</b> แล้วกด <b>Get Started</b></span></li>
-<li><span>ในส่วน Download Request กด <b>Request Your Archive</b> <span class="warn">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี</span></span></li>
-<li><span>รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ <b>export_….zip</b></span></li>
-<li><span>กลับมาหน้านี้ แล้วกด <b>เลือกไฟล์ ZIP จาก Strava</b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์</span></li>
+<li><span data-i="h1">เปิด <a href="https://www.strava.com">strava.com</a> ใน<b>เบราว์เซอร์</b> (Chrome, Safari) แล้วล็อกอิน <b>ทำในแอป Strava ไม่ได้</b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์</span></li>
+<li><span data-i="h2">กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ <b>Settings</b> และ <b>My Account</b></span></li>
+<li><span data-i="h3">หาหัวข้อ <b>Download or Delete Your Account</b> แล้วกด <b>Get Started</b></span></li>
+<li><span data-i="h4">ในส่วน Download Request กด <b>Request Your Archive</b> <span class="warn">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี</span></span></li>
+<li><span data-i="h5">รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ <b>export_….zip</b></span></li>
+<li><span data-i="h6">กลับมาหน้านี้ แล้วกด <b>เลือกไฟล์ ZIP จาก Strava</b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์</span></li>
 </ol>
-<p>ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions</p>
+<p data-i="howp">ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions</p>
 </details>
 <label class="drop" id="drop">
-<b>เลือกไฟล์ ZIP จาก Strava</b>
-<span>คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)</span>
+<b data-i="dropb">เลือกไฟล์ ZIP จาก Strava</b>
+<span data-i="drops">คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)</span>
 <input id="file" type="file" multiple>
 </label>
 <p id="status" aria-live="polite"></p>
 <div class="bar" id="bar" hidden><i></i></div>
-<p class="note">ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)</p>
+<p class="note" data-i="note">ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)</p>
 </section>
 
 <section class="panel" id="s-opts">
-<h2><i>2</i>ปรับโปสเตอร์</h2>
+<h2><i>2</i><span data-i="s2">ปรับโปสเตอร์</span></h2>
 <div class="grid2">
-<fieldset><legend>หัวข้อโปสเตอร์</legend><input type="text" id="title" maxlength="32" value="Running Recap"></fieldset>
-<fieldset><legend>ชื่อบนโปสเตอร์</legend><input type="text" id="name" maxlength="28" placeholder="ชื่อของคุณ"></fieldset>
+<fieldset><legend data-i="lTitle">หัวข้อโปสเตอร์</legend><input type="text" id="title" maxlength="32" value="Running Recap"></fieldset>
+<fieldset><legend data-i="lName">ชื่อบนโปสเตอร์</legend><input type="text" id="name" maxlength="28" placeholder="ชื่อของคุณ" data-ip="phName"></fieldset>
 </div>
-<fieldset><legend>ปี</legend><select id="year" style="max-width:180px"><option>2026</option></select></fieldset>
+<fieldset><legend data-i="lYear">ปี</legend><select id="year" style="max-width:180px"><option>2026</option></select></fieldset>
 <fieldset><legend>Theme</legend><div class="chips" id="themes"></div></fieldset>
-<fieldset><legend>ขนาดรูป</legend><div class="chips" id="sizes"></div></fieldset>
+<fieldset><legend data-i="lSize">ขนาดรูป</legend><div class="chips" id="sizes"></div></fieldset>
 </section>
 
 <section class="panel" id="s-race">
 <h2><i>3</i>Race days</h2>
 <fieldset>
-<p class="hint">คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน</p>
-<input type="text" id="rq" placeholder="ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17">
+<p class="hint" data-i="raceHint">คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน</p>
+<input type="text" id="rq" placeholder="ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17" data-ip="phSearch">
 <div class="rl" id="rl"></div></fieldset>
-<fieldset id="rnbox" hidden><legend>ชื่องานและเวลาจบบนโปสเตอร์</legend>
-<p class="hint">แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)</p>
+<fieldset id="rnbox" hidden><legend data-i="lRn">ชื่องานและเวลาจบบนโปสเตอร์</legend>
+<p class="hint" data-i="rnHint">แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)</p>
 <div class="rn" id="rn"></div></fieldset>
 </section>
 
@@ -151,10 +156,10 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 .act button[hidden]{display:none}
 </style>
 <section class="poster">
-<img id="out" alt="โปสเตอร์วิ่งประจำปี">
-<small id="cap">ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง</small>
-<div class="act"><button id="dl" hidden>บันทึกเป็น PNG</button></div>
-<small id="dlmsg">บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้</small>
+<img id="out" alt="โปสเตอร์วิ่งประจำปี" data-ia="alt">
+<small id="cap" data-i="cap">ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง</small>
+<div class="act"><button id="dl" hidden data-i="dl">บันทึกเป็น PNG</button></div>
+<small id="dlmsg" data-i="dlmsg">บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้</small>
 </section>
 </main>
 <canvas id="cv" width="1080" height="1350" hidden></canvas>
@@ -162,6 +167,10 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <script>
 {
 const $=s=>document.querySelector(s);
+const L={"th": {"sub": "ใส่ไฟล์ ZIP ที่ Strava ส่งมาทางอีเมล แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งในปีนั้น", "s1": "ไฟล์จาก Strava", "how": "ยังไม่มีไฟล์? วิธีโหลดข้อมูลจาก Strava", "h1": "เปิด \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> ใน\u003cb>เบราว์เซอร์", "h2": "กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ \u003cb>Settings", "h3": "หาหัวข้อ \u003cb>Download or Delete Your Account", "h4": "ในส่วน Download Request กด \u003cb>Request Your Archive", "h5": "รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ \u003cb>export_….zip", "h6": "กลับมาหน้านี้ แล้วกด \u003cb>เลือกไฟล์ ZIP จาก Strava", "howp": "ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions", "dropb": "เลือกไฟล์ ZIP จาก Strava", "drops": "คลิกเพื่อเลือก หรือลากไฟล์มาวางตรงนี้ ไม่ต้องแตกไฟล์ (รับ .gpx .tcx .fit .gz ด้วย)", "note": "ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)", "s2": "ปรับโปสเตอร์", "lTitle": "หัวข้อโปสเตอร์", "lName": "ชื่อบนโปสเตอร์", "lYear": "ปี", "lSize": "ขนาดรูป", "raceHint": "คลิกเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน", "lRn": "ชื่องานและเวลาจบบนโปสเตอร์", "rnHint": "แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)", "cap": "ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง", "dl": "บันทึกเป็น PNG", "dlmsg": "บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย บนคอม คลิกขวาที่รูปแล้วเลือก Save image ก็ได้", "phName": "ชื่อของคุณ", "phSearch": "ค้นหาชื่อหรือวันที่ เช่น 17/10, Oct, 2026-10-17", "alt": "โปสเตอร์วิ่งประจำปี", "noDecomp": "เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่", "notZip": "{0} ไม่ใช่ไฟล์ ZIP", "zipUnsup": "ZIP แบบนี้ยังไม่รองรับ", "fitBad": "FIT ไม่ถูกต้อง", "opening": "กำลังเปิดไฟล์…", "noRunFiles": "ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava", "reading": "กำลังอ่านกิจกรรม {0} / {1}", "noRuns": "อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง", "found": "เจอการวิ่งทั้งหมด {0} ครั้ง", "bad": " (อ่านไม่ได้ {0} ไฟล์)", "readFail": "อ่านไฟล์ไม่ได้", "empty": "ไม่มีกิจกรรม", "ariaName": "ชื่องานวิ่งวันที่ {0}", "ariaTime": "เวลาจบวันที่ {0}", "saved": "บันทึกแล้ว", "declined": "ยกเลิกการบันทึก", "saveFail": "บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน"}, "en": {"sub": "Drop in the ZIP that Strava emails you and get a poster of every route you ran that year.", "s1": "Your Strava file", "how": "No file yet? How to get your data from Strava", "h1": "Open \u003ca href=\"https://www.strava.com\">strava.com\u003c/a> in a \u003cb>web browser\u003c/b> (Chrome, Safari) and log in. \u003cb>The Strava app can’t do this\u003c/b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to \u003cb>Settings\u003c/b> and \u003cb>My Account\u003c/b>.", "h3": "Find \u003cb>Download or Delete Your Account\u003c/b> and click \u003cb>Get Started\u003c/b>.", "h4": "Under Download Request, click \u003cb>Request Your Archive\u003c/b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download \u003cb>export_….zip\u003c/b>.", "h6": "Come back here, click \u003cb>Choose your Strava ZIP\u003c/b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead."}};
+let lang='th';try{lang=localStorage.getItem('poster-lang')||((navigator.language||'').toLowerCase().startsWith('th')?'th':'en')}catch(e){}
+const t=(k,...a)=>(L[lang][k]??L.th[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
+const E=(k,...a)=>Object.assign(new Error(k),{k,a});
 let W=1080,H=1350;const SIZES={post:{label:'Post 4:5',w:1080,h:1350,t:0,b:0},story:{label:'Story 9:16',w:1080,h:1920,t:60,b:70},square:{label:'Square 1:1',w:1080,h:1080,t:0,b:0}};let size='post';
 const FIT_EPOCH=631065600,SC=180/2147483648;
 const RUN_RE=/run|วิ่ง|lari|corsa|course|lauf|carrera|hardloop|löp|бег|跑|ラン/i;
@@ -188,13 +197,13 @@ const data=()=>runs||sampleRuns||(sampleRuns=sample());
 /* ---------- zip ---------- */
 const bytes=async(b,s,e)=>new Uint8Array(await b.slice(s,e).arrayBuffer());
 async function inflate(blob,fmt){
- if(typeof DecompressionStream==='undefined')throw new Error('เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่');
+ if(typeof DecompressionStream==='undefined')throw E('noDecomp');
  return new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer());
 }
 async function zipEntries(f){
  const n=Math.min(f.size,65557),t=await bytes(f,f.size-n,f.size),v=new DataView(t.buffer);
  let e=-1;for(let i=t.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
- if(e<0)throw new Error(f.name+' ไม่ใช่ไฟล์ ZIP');
+ if(e<0)throw E('notZip',f.name);
  let cnt=v.getUint16(e+10,true),sz=v.getUint32(e+12,true),off=v.getUint32(e+16,true);
  if((off===0xFFFFFFFF||sz===0xFFFFFFFF||cnt===0xFFFF)&&e>=20&&v.getUint32(e-20,true)===0x07064b50){
   const o=Number(v.getBigUint64(e-12,true)),r=await bytes(f,o,o+56),rv=new DataView(r.buffer);
@@ -222,7 +231,7 @@ async function zipRead(f,en){
  const s=en.lo+30+hv.getUint16(26,true)+hv.getUint16(28,true),b=f.slice(s,s+en.comp);
  if(en.m===0)return new Uint8Array(await b.arrayBuffer());
  if(en.m===8)return inflate(b,'deflate-raw');
- throw new Error('ZIP แบบนี้ยังไม่รองรับ');
+ throw E('zipUnsup');
 }
 
 /* ---------- activity parsers ---------- */
@@ -271,7 +280,7 @@ function parseFIT(u){
     if(h&0x20){const nd=u[p++];for(let i=0;i<nd;i++){tot+=u[p+1];p+=3}}
     defs[lt]={g,le,f,tot};continue;
    }else lt=h&15;
-   const d=defs[lt];if(!d)throw new Error('FIT ไม่ถูกต้อง');
+   const d=defs[lt];if(!d)throw E('fitBad');
    const v={};
    for(const[num,sz,o]of d.f){const q=p+o;if(q+sz>u.length)break;
     if(sz===4)v[num]=d.g===20&&num<=1?dv.getInt32(q,d.le):dv.getUint32(q,d.le);
@@ -349,11 +358,11 @@ function shape(pts){
 
 const raceGuess=(n,wt)=>parseFloat(wt)===1||/race/i.test(wt||'')||RACE_RE.test(n||'');
 /* ---------- load ---------- */
-const status=(t,err)=>{const s=$('#status');s.textContent=t;s.className=err?'err':''};
+let stFn=null,stErr=false;const status=(fn,err)=>{stFn=fn;stErr=!!err;const s=$('#status');s.textContent=fn?fn():'';s.className=err?'err':''};
 const prog=f=>{$('#bar').hidden=f===null;if(f!==null)$('#bar i').style.width=(f*100).toFixed(1)+'%'};
 async function load(files){
  try{
-  status('กำลังเปิดไฟล์…');prog(0);
+  status(()=>t('opening'));prog(0);
   let csv=null;const jobs=[];
   for(const f of files){
    if(/\.zip$/i.test(f.name)){
@@ -366,11 +375,11 @@ async function load(files){
   }
   const meta=csv?csvMeta(csv):[],byFile=new Map(meta.filter(m=>m.file).map(m=>[m.file,m]));
   const todo=jobs.filter(j=>{const m=byFile.get(j.key);return!m||RUN_RE.test(m.type)});
-  if(!todo.length&&!meta.some(m=>RUN_RE.test(m.type)))throw new Error('ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava');
+  if(!todo.length&&!meta.some(m=>RUN_RE.test(m.type)))throw E('noRunFiles');
   const out=[],used=new Set();let bad=0;
   for(let i=0;i<todo.length;i++){
    const j=todo[i],m=byFile.get(j.key);
-   if(i%5===0){status(`กำลังอ่านกิจกรรม ${i+1} / ${todo.length}`);prog(i/todo.length);await new Promise(r=>setTimeout(r))}
+   if(i%5===0){{const a=i+1,b=todo.length;status(()=>t('reading',a,b))};prog(i/todo.length);await new Promise(r=>setTimeout(r))}
    try{
     let b=await j.get(),k=j.key.toLowerCase();
     if(k.endsWith('.gz')){if(b[0]===0x1f&&b[1]===0x8b)b=await inflate(new Blob([b]),'gzip');k=k.slice(0,-3)}
@@ -384,14 +393,14 @@ async function load(files){
   }
   for(const m of meta)if(RUN_RE.test(m.type)&&!used.has(m.file)&&m.date)out.push({date:m.date,name:m.name,auto:raceGuess(m.name,m.wt),dist:m.dist||0,secs:m.secs||0,el:m.el,shape:null});
   prog(null);
-  if(!out.length)throw new Error('อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง');
+  if(!out.length)throw E('noRuns');
   runs=out.sort((a,b)=>a.date-b.date);
   const ys=[...new Set(runs.map(r=>r.date.getFullYear()))].sort((a,b)=>b-a),cur=+$('#year').value;
   $('#year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
   $('#year').value=ys.includes(cur)?cur:ys.includes(2026)?2026:ys[0];
-  status(`เจอการวิ่งทั้งหมด ${runs.length} ครั้ง`+(bad?` (อ่านไม่ได้ ${bad} ไฟล์)`:''));
+  {const n=runs.length,b=bad;status(()=>t('found',n)+(b?t('bad',b):''))}
   $('#cap').hidden=true;$('#howto').open=false;list();render();
- }catch(e){prog(null);status(e.message||'อ่านไฟล์ไม่ได้',true)}
+ }catch(e){prog(null);status(()=>e.k?t(e.k,...(e.a||[])):(e.message||t('readFail')),true)}
 }
 
 /* ---------- sample ---------- */
@@ -487,7 +496,7 @@ function hay(r){const d=r.date,D=d.getDate(),M=d.getMonth(),Y=d.getFullYear(),p=
 function list(){nameList();
  const y=+$('#year').value,q=$('#rq').value.trim().toLowerCase(),all=data();
  const rows=all.map((r,i)=>[r,i]).filter(([r])=>r.date.getFullYear()===y&&(!q||(/^\d{1,2}\/\d{1,2}(\/\d{4})?$/.test(q)?('| '+hay(r)+' |').includes('| '+q+' |'):hay(r).includes(q))));
- $('#rl').innerHTML=rows.length?rows.map(([r,i])=>`<button type="button" data-i="${i}" aria-pressed="${isRace(r)}"><span>${dm(r.date)}</span><span>${esc(rname(r)||'Run')}</span><span>${fmt(r.dist/1000,1)} km</span></button>`).join(''):'<p>ไม่มีกิจกรรม</p>';
+ $('#rl').innerHTML=rows.length?rows.map(([r,i])=>`<button type="button" data-i="${i}" aria-pressed="${isRace(r)}"><span>${dm(r.date)}</span><span>${esc(rname(r)||'Run')}</span><span>${fmt(r.dist/1000,1)} km</span></button>`).join(''):`<p>${t('empty')}</p>`;
 }
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=data()[+b.dataset.i],v=!isRace(r);
  marks[String(+r.date)]=v;saveMarks();b.setAttribute('aria-pressed',v);nameList();render()});
@@ -496,7 +505,7 @@ $('#rq').addEventListener('keydown',e=>{if(e.key==='Escape'){e.target.value='';l
 function nameList(){
  const y=+$('#year').value,rs=data().filter(r=>r.date.getFullYear()===y&&isRace(r));
  $('#rnbox').hidden=!rs.length;
- $('#rn').innerHTML=rs.map(r=>`<label><span>${dm(r.date)}</span><input type="text" maxlength="90" data-k="${+r.date}" value="${esc(names[String(+r.date)]||'')}" placeholder="${esc(r.name||'Race')}" aria-label="ชื่องานวิ่งวันที่ ${dm(r.date)}"><input type="text" maxlength="10" data-t="${+r.date}" value="${esc(times[String(+r.date)]||'')}" placeholder="${esc(fmtT(r.secs)||'h:mm:ss')}" aria-label="เวลาจบวันที่ ${dm(r.date)}"></label>`).join('');
+ $('#rn').innerHTML=rs.map(r=>`<label><span>${dm(r.date)}</span><input type="text" maxlength="90" data-k="${+r.date}" value="${esc(names[String(+r.date)]||'')}" placeholder="${esc(r.name||'Race')}" aria-label="${esc(t('ariaName',dm(r.date)))}"><input type="text" maxlength="10" data-t="${+r.date}" value="${esc(times[String(+r.date)]||'')}" placeholder="${esc(fmtT(r.secs)||'h:mm:ss')}" aria-label="${esc(t('ariaTime',dm(r.date)))}"></label>`).join('');
 }
 let nt2;$('#rn').addEventListener('input',e=>{const t=e.target.dataset.t;
  if(t){const v=e.target.value.trim();if(v)times[t]=v;else delete times[t];try{localStorage.setItem('poster-race-times',JSON.stringify(times))}catch(x){}clearTimeout(nt2);nt2=setTimeout(render,250);return}
@@ -522,12 +531,20 @@ dz.addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(f.length)loa
 $('#dl').addEventListener('click',async()=>{
  if(!downloads)return;const m=$('#dlmsg');
  try{const b=await new Promise(r=>$('#cv').toBlob(r,'image/png'));
-  await downloads.save({filename:`running-recap-${$('#year').value}-${size}.png`,data:b});m.textContent='บันทึกแล้ว'}
- catch(e){m.textContent=e&&e.code==='declined'?'ยกเลิกการบันทึก':'บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน'}
+  await downloads.save({filename:`running-recap-${$('#year').value}-${size}.png`,data:b});m.textContent=t('saved')}
+ catch(e){m.textContent=e&&e.code==='declined'?t('declined'):t('saveFail')}
 });
+function applyLang(l){lang=l;try{localStorage.setItem('poster-lang',l)}catch(e){}
+ document.documentElement.lang=l;
+ for(const el of document.querySelectorAll('[data-i]'))el.innerHTML=t(el.dataset.i);
+ for(const el of document.querySelectorAll('[data-ip]'))el.placeholder=t(el.dataset.ip);
+ for(const el of document.querySelectorAll('[data-ia]'))el.alt=t(el.dataset.ia);
+ for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',b.dataset.l===l);
+ if(stFn)status(stFn,stErr);$('#dlmsg').textContent=t('dlmsg');list()}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyLang(b.dataset.l)});
 downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
 $('#dl').hidden=false;
-list();render();
+applyLang(lang);render();
 }
 </script>
 </body>

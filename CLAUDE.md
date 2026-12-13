@@ -23,7 +23,7 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 - Distances in metres internally, shown in km. Times in seconds; race time uses moving time (`secs`) unless the user typed one.
 - Dates on the poster are `d/m` (`dm()`), local time.
 - Values from files (activity names) are escaped with `esc()` before going into HTML.
-- UI copy is Thai; poster text is English.
+- UI copy is bilingual (Thai/English). All UI strings live in the `L` dictionary at the top of the script: static elements carry `data-i` (innerHTML), `data-ip` (placeholder) or `data-ia` (alt) keys; dynamic text uses `t(key, ...args)` with `{0}` placeholders, and errors are thrown as `E(key, ...args)` so they re-translate. `applyLang()` switches language; choice is kept in localStorage `poster-lang` (default from `navigator.language`). Add every new string to both `th` and `en`. Poster text stays English.
 
 ## Testing
 
