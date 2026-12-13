@@ -1,0 +1,30 @@
+# Running Recap
+
+A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a 1080×1350 "Running Recap" poster of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on Vercel as a static site.
+
+## Layout
+
+- `index.html` — the whole app: HTML, CSS and one inline `<script>` block. No build step, no dependencies. Fonts come from Google Fonts (Inter, Figtree, Noto Sans Thai).
+- `tools/make_test_export.py` — builds a fake Strava export (`tools/export_test.zip`) with GPX/TCX/FIT (+ .gz) runs, a ride, a treadmill run and race-named activities. Run `python3 tools/make_test_export.py` from the repo root.
+
+## Script sections (inside `index.html`, in order)
+
+1. `THEMES` — poster palettes. Keys: `bg`, `ink` (text), `mut` (labels/grid lines), `route` (normal route stroke), `acc` (race cell fill + accent), `rs` (route stroke inside a race cell), `ha` (race cell fill alpha), `rd` (race-day date colour, falls back to `acc`), `bar` (monthly bars). Default theme is `black`.
+2. Race state — `marks` (race on/off), `names` (custom race names), `times` (custom finish times), each in localStorage keyed by the activity start timestamp (`String(+date)`). Keys: `poster-races`, `poster-race-names`, `poster-race-times`. Keep these keys stable so people's saved edits keep loading.
+3. ZIP reader — reads only the central directory and the needed entries via `Blob.slice`, inflates with `DecompressionStream('deflate-raw')`. ZIP64 supported.
+4. Parsers — `parseGPX`, `parseTCX` (regex based, fast on big files) and `parseFIT` (binary: record msg 20, session 18, sport 12; handles compressed timestamp headers and chained FIT files).
+5. `csvMeta` — reads `activities.csv`: activity type, name, date, distance (prefers the metres column), moving time (`secs`) and elapsed time (`el`). Running is decided by `RUN_RE` on the CSV type, else the file's sport.
+6. `load()` — merges CSV metadata with parsed files; runs without GPS (treadmill) count in totals but get no route tile. `raceGuess` auto-marks races from names (`RACE_RE`) or a Workout Type column.
+7. `draw()` — paints the poster on `#cv`. Sections top to bottom: title (`#title`, default "Running Recap") + year (Inter 800), first–latest run range, 4 stats (label above number), route grid with cell lines and race highlight, Race days list (date · name · moving time · km; 1 column ≤4 races, else 2, max 8), Monthly mileage bars with km labels and MMM months.
+8. Controls + `render()` — preview is an `<img>` from `canvas.toBlob` so phones can long-press save; the Save button downloads a PNG.
+
+## Conventions
+
+- Distances in metres internally, shown in km. Times in seconds; race time uses moving time (`secs`) unless the user typed one.
+- Dates on the poster are `d/m` (`dm()`), local time.
+- Values from files (activity names) are escaped with `esc()` before going into HTML.
+- UI copy is Thai; poster text is English.
+
+## Testing
+
+Use Playwright: open `index.html` via `file://`, `setInputFiles('#file', 'tools/export_test.zip')`, then read `#cv.toDataURL()` to inspect the poster. Check the console for errors.

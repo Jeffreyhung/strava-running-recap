@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Running Recap</title>
+<meta name="claude:search" content="A tool that turns a Strava data export into a year-in-running poster. The viewer picks the export ZIP or activity files (GPX, TCX, FIT), chooses a year, theme and name, marks and renames race days, and gets a poster with every run's route shape in a ruled grid, the date range, yearly totals, highlighted races and monthly bars, saved as a PNG. Files are read in the browser only. Similar to a Strava year in sport or a running heatmap poster.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Inter:wght@300;400;700;800&family=Noto+Sans+Thai:wght@200;300;400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f1f1f1);--mut:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e3e0da,#2e2e2e);--card:light-dark(#f6f4ef,#1c1c1c);--red:#c8432f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.1;margin:0}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--red);color:#fff7f0}
+header div{max-width:1240px;margin:auto;padding:28px 20px 26px}
+header h1{font-size:clamp(30px,5vw,46px);font-weight:800}
+header p{margin:8px 0 0;max-width:60ch;opacity:.92}
+</style>
+<header><div>
+<h1>โปสเตอร์วิ่งประจำปี</h1>
+<p>ใส่ไฟล์ ZIP ที่ Strava ส่งมาทางอีเมล แล้วได้โปสเตอร์รวมทุกเส้นทางที่วิ่งในปีนั้น</p>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:auto;padding:24px 20px 48px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,380px) minmax(0,1fr);align-items:start}}
+.how{border:1px solid var(--line);border-radius:14px;margin-bottom:16px;background:var(--bg)}
+.how summary{cursor:pointer;padding:14px 16px;font-weight:700;min-height:44px;list-style-position:inside}
+.how ol{margin:0;padding:0 16px 6px;list-style:none;counter-reset:s}
+.how li{counter-increment:s;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.how li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;font-weight:700;display:grid;place-items:center;font-size:14px}
+.how b{font-weight:700}
+.how a{color:var(--red);font-weight:700}
+.how .warn{color:var(--red);font-weight:700}
+.how p{margin:0;padding:0 16px 14px;font-size:14px;color:var(--mut)}
+.drop{display:block;border:2px dashed var(--line);border-radius:14px;padding:22px 18px;background:var(--card);cursor:pointer;text-align:center}
+.drop.on{border-color:var(--red)}
+.drop b{display:block;font-size:20px;margin-bottom:4px}
+.drop span{color:var(--mut);font-size:15px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+#status{margin:12px 0 0;font-size:15px;min-height:1.5em}
+#status.err{color:var(--red)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+fieldset{border:0;padding:0;margin:22px 0 0}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+select,input[type=text]{width:100%;height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:flex;align-items:center;gap:8px}
+.chips button i{width:16px;height:16px;border-radius:50%;border:1px solid rgba(0,0,0,.2)}
+.chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.note{color:var(--mut);font-size:14px;margin:22px 0 0}
+.hint{color:var(--mut);font-size:14px;margin:0 0 8px}
+.rl{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
+.rl button{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;align-items:center;font-size:15px}
+.rl button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rl button span:nth-child(3){color:var(--mut);font-variant-numeric:tabular-nums}
+.rl button[aria-pressed=true]{background:color-mix(in srgb,var(--red) 15%,transparent)}
+.rl button[aria-pressed=true] span:first-child{color:var(--red);font-weight:700}
+.rl p{margin:0;padding:12px;color:var(--mut);font-size:14px}
+.rn{display:grid;gap:8px}
+.rn label{display:grid;grid-template-columns:3.4em minmax(0,1fr) 6.6em;gap:10px;align-items:center}
+.rn label span{color:var(--red);font-weight:700}
+</style>
+<main>
+<section>
+<details class="how" id="howto" open>
+<summary>ยังไม่มีไฟล์? วิธีโหลดข้อมูลจาก Strava</summary>
+<ol>
+<li><span>เปิด <a href="https://www.strava.com">strava.com</a> ใน<b>เบราว์เซอร์</b> (Chrome, Safari) แล้วล็อกอิน <b>ทำในแอป Strava ไม่ได้</b> เพราะเมนูนี้มีแค่บนเว็บ บนมือถือถ้ากดลิงก์แล้วเด้งเข้าแอป ให้กดค้างที่ลิงก์แล้วเลือกเปิดในเบราว์เซอร์</span></li>
+<li><span>กดรูปโปรไฟล์มุมขวาบน แล้วไปที่ <b>Settings</b> และ <b>My Account</b></span></li>
+<li><span>หาหัวข้อ <b>Download or Delete Your Account</b> แล้วกด <b>Get Started</b></span></li>
+<li><span>ในส่วน Download Request กด <b>Request Your Archive</b> <span class="warn">ห้ามกด Request Account Deletion เพราะเป็นการลบบัญชี</span></span></li>
+<li><span>รออีเมลจาก Strava อาจใช้เวลาไม่กี่นาทีถึงหลายชั่วโมง แล้วกดลิงก์ในอีเมลเพื่อดาวน์โหลดไฟล์ <b>export_….zip</b></span></li>
+<li><span>กลับมาหน้านี้ แล้วกด <b>เลือกไฟล์ ZIP จาก Strava</b> ด้านล่าง เลือกไฟล์นั้นได้เลย ไม่ต้องแตกไฟล์</span></li>
+</ol>
+<p>ถ้าไม่เจออีเมล ลองดูในโฟลเดอร์ Spam หรือ Promotions</p>
+</details>
+<label class="drop" id="drop">
+<b>เลือกไฟล์ ZIP จาก Strava</b>
+<span>ไม่ต้องแตกไฟล์ หรือจะเลือกไฟล์ทั้งหมดในโฟลเดอร์ activities ก็ได้ (.gpx .tcx .fit .gz)</span>
+<input id="file" type="file" multiple>
+</label>
+<p id="status" aria-live="polite"></p>
+<div class="bar" id="bar" hidden><i></i></div>
+
+<fieldset><legend>ปี</legend><select id="year"><option>2026</option></select></fieldset>
+<fieldset><legend>หัวข้อโปสเตอร์</legend><input type="text" id="title" maxlength="32" value="Running Recap"></fieldset>
+<fieldset><legend>ชื่อบนโปสเตอร์</legend><input type="text" id="name" maxlength="28" placeholder="ชื่อของคุณ"></fieldset>
+<fieldset><legend>Theme</legend><div class="chips" id="themes"></div></fieldset>
+<fieldset><legend>Race day</legend>
+<p class="hint">แตะเพื่อเลือกว่าครั้งไหนเป็นงานวิ่ง (race) ระบบเดาจากชื่อกิจกรรมไว้ให้ก่อน</p>
+<input type="text" id="rq" placeholder="ค้นหาชื่อกิจกรรม">
+<div class="rl" id="rl"></div></fieldset>
+<fieldset id="rnbox" hidden><legend>ชื่องานวิ่งบนโปสเตอร์</legend>
+<p class="hint">แก้ชื่อและเวลาจบได้ ปล่อยว่างไว้จะใช้ค่าจาก Strava (เวลาจบใช้ moving time)</p>
+<div class="rn" id="rn"></div></fieldset>
+<p class="note">ไฟล์ถูกอ่านในเบราว์เซอร์นี้เท่านั้น ไม่มีการอัปโหลดไปที่ไหน นับเฉพาะกิจกรรมประเภทวิ่ง (Run, Trail Run, Virtual Run)</p>
+</section>
+
+<style>
+.poster{display:grid;gap:12px;justify-items:center}
+.poster img{width:100%;max-width:560px;aspect-ratio:4/5;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.18);background:var(--card)}
+.poster small{color:var(--mut);font-size:14px;text-align:center}
+.act{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.act button{height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.act button[hidden]{display:none}
+</style>
+<section class="poster">
+<img id="out" alt="โปสเตอร์วิ่งประจำปี">
+<small id="cap">ตัวอย่างข้อมูลสมมติ ใส่ไฟล์ของคุณเพื่อดูโปสเตอร์จริง</small>
+<div class="act"><button id="dl" hidden>บันทึกเป็น PNG</button></div>
+<small id="dlmsg">บนมือถือ กดค้างที่รูปแล้วเลือกบันทึกรูปได้เลย</small>
+</section>
+</main>
+<canvas id="cv" width="1080" height="1350" hidden></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const W=1080,H=1350,FIT_EPOCH=631065600,SC=180/2147483648;
+const RUN_RE=/run|วิ่ง|lari|corsa|course|lauf|carrera|hardloop|löp|бег|跑|ラン/i;
+const THEMES={
+ black:{label:'Black',bg:'#000000',ink:'#ffffff',mut:'#8a8a8a',route:'#fc4c02',acc:'#fc4c02',rs:'#ffffff',ha:.9,bar:'#ffffff'},
+ track:{label:'Track',bg:'#d2492f',ink:'#140a07',mut:'rgba(20,10,7,.68)',route:'#140a07',acc:'#140a07',rd:'#ffffff',rs:'#ffffff',ha:1,bar:'#140a07'},
+ paper:{label:'Paper',bg:'#f6f4ef',ink:'#141414',mut:'#6b6b6b',route:'#141414',acc:'#e6261f',rs:'#ffffff',ha:.92,bar:'#141414'},
+ night:{label:'Night',bg:'#101418',ink:'#eef2f5',mut:'#8a96a0',route:'#dfe6ea',acc:'#ff6a3d',rs:'#ffffff',ha:.9,bar:'#dfe6ea'}
+};
+let theme='black',runs=null,downloads=null,lastUrl=null,sampleRuns=null;
+const RACE_RE=/race|marathon|มาราธอน|ฮาล์ฟ|ฮาฟ|งานวิ่ง|เรซ|fun ?run|ultra|อัลตร้า|\bhm\b|\bfm\b|trail (run )?\d|series|half|\b(5|10|21|42)(\.\d+)?\s?km?\b/i;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
+let marks={};try{marks=JSON.parse(localStorage.getItem('poster-races')||'{}')}catch(e){}
+const saveMarks=()=>{try{localStorage.setItem('poster-races',JSON.stringify(marks))}catch(e){}};
+let names={};try{names=JSON.parse(localStorage.getItem('poster-race-names')||'{}')}catch(e){}
+let times={};try{times=JSON.parse(localStorage.getItem('poster-race-times')||'{}')}catch(e){}
+const fmtT=x=>{if(!x)return'';x=Math.round(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=String(x%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${q}`:`${m}:${q}`};
+const rtime=r=>times[String(+r.date)]||fmtT(r.secs);
+const rname=r=>names[String(+r.date)]||r.name||'';
+const isRace=r=>{const k=String(+r.date);return k in marks?marks[k]:r.auto};
+const data=()=>runs||sampleRuns||(sampleRuns=sample());
+
+/* ---------- zip ---------- */
+const bytes=async(b,s,e)=>new Uint8Array(await b.slice(s,e).arrayBuffer());
+async function inflate(blob,fmt){
+ if(typeof DecompressionStream==='undefined')throw new Error('เบราว์เซอร์นี้แตกไฟล์ไม่ได้ ลองใช้ Chrome หรือ Safari เวอร์ชันใหม่');
+ return new Uint8Array(await new Response(blob.stream().pipeThrough(new DecompressionStream(fmt))).arrayBuffer());
+}
+async function zipEntries(f){
+ const n=Math.min(f.size,65557),t=await bytes(f,f.size-n,f.size),v=new DataView(t.buffer);
+ let e=-1;for(let i=t.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error(f.name+' ไม่ใช่ไฟล์ ZIP');
+ let cnt=v.getUint16(e+10,true),sz=v.getUint32(e+12,true),off=v.getUint32(e+16,true);
+ if((off===0xFFFFFFFF||sz===0xFFFFFFFF||cnt===0xFFFF)&&e>=20&&v.getUint32(e-20,true)===0x07064b50){
+  const o=Number(v.getBigUint64(e-12,true)),r=await bytes(f,o,o+56),rv=new DataView(r.buffer);
+  sz=Number(rv.getBigUint64(40,true));off=Number(rv.getBigUint64(48,true));
+ }
+ const cd=await bytes(f,off,off+sz),cv=new DataView(cd.buffer),td=new TextDecoder(),out=[];
+ let p=0;
+ while(p+46<=cd.length&&cv.getUint32(p,true)===0x02014b50){
+  const m=cv.getUint16(p+10,true),nl=cv.getUint16(p+28,true),xl=cv.getUint16(p+30,true),cl=cv.getUint16(p+32,true);
+  let comp=cv.getUint32(p+20,true),unc=cv.getUint32(p+24,true),lo=cv.getUint32(p+42,true);
+  const name=td.decode(cd.subarray(p+46,p+46+nl));
+  for(let x=p+46+nl,xe=x+xl;x+4<=xe;){
+   const id=cv.getUint16(x,true),s=cv.getUint16(x+2,true);
+   if(id===1){let q=x+4;
+    if(unc===0xFFFFFFFF){unc=Number(cv.getBigUint64(q,true));q+=8}
+    if(comp===0xFFFFFFFF){comp=Number(cv.getBigUint64(q,true));q+=8}
+    if(lo===0xFFFFFFFF)lo=Number(cv.getBigUint64(q,true))}
+   x+=4+s}
+  out.push({name,m,comp,lo});p+=46+nl+xl+cl;
+ }
+ return out;
+}
+async function zipRead(f,en){
+ const h=await bytes(f,en.lo,en.lo+30),hv=new DataView(h.buffer);
+ const s=en.lo+30+hv.getUint16(26,true)+hv.getUint16(28,true),b=f.slice(s,s+en.comp);
+ if(en.m===0)return new Uint8Array(await b.arrayBuffer());
+ if(en.m===8)return inflate(b,'deflate-raw');
+ throw new Error('ZIP แบบนี้ยังไม่รองรับ');
+}
+
+/* ---------- activity parsers ---------- */
+const span=(a,b)=>a&&b?(Date.parse(b)-Date.parse(a))/1000:null;
+function parseGPX(t){
+ const pts=[];let t0=null,t1=null,m;
+ const re=/<trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/trkpt>)/g;
+ while((m=re.exec(t))){
+  const la=/lat=["']([^"']+)/.exec(m[1]),lo=/lon=["']([^"']+)/.exec(m[1]);
+  if(la&&lo)pts.push([+la[1],+lo[1]]);
+  const tm=m[2]&&/<time>([^<]+)<\/time>/.exec(m[2]);
+  if(tm){if(!t0)t0=tm[1];t1=tm[1]}
+ }
+ const ty=/<type>([^<]*)<\/type>/.exec(t),mt=/<time>([^<]+)<\/time>/.exec(t),s=t0||(mt&&mt[1]);
+ const nm=/<trk>\s*<name>([^<]*)<\/name>/.exec(t);
+ return{pts,start:s?new Date(s):null,secs:span(t0,t1),dist:null,sport:ty?ty[1]:null,
+  name:nm?nm[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'"):''};
+}
+function parseTCX(t){
+ const pts=[];let t0=null,t1=null,d=null,m;
+ const re=/<Trackpoint>([\s\S]*?)<\/Trackpoint>/g;
+ while((m=re.exec(t))){
+  const b=m[1],la=/<LatitudeDegrees>([^<]+)/.exec(b),lo=/<LongitudeDegrees>([^<]+)/.exec(b);
+  if(la&&lo)pts.push([+la[1],+lo[1]]);
+  const tm=/<Time>([^<]+)/.exec(b);if(tm){if(!t0)t0=tm[1];t1=tm[1]}
+  const dm=/<DistanceMeters>([^<]+)/.exec(b);if(dm)d=+dm[1];
+ }
+ const sp=/<Activity\s+Sport="([^"]*)"/.exec(t),id=/<Id>([^<]+)/.exec(t),s=t0||(id&&id[1]);
+ return{pts,start:s?new Date(s):null,secs:span(t0,t1),dist:d,sport:sp?sp[1]:null};
+}
+function parseFIT(u){
+ const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),pts=[];
+ let start=null,dist=null,secs=null,el=null,sport=null,first=null,last=null,lastD=null,pos=0;
+ const ok=x=>x!==undefined&&x!==0xFFFFFFFF;
+ while(pos+12<=u.length){
+  const hs=u[pos];if(hs<12)break;
+  if(String.fromCharCode(u[pos+8],u[pos+9],u[pos+10],u[pos+11])!=='.FIT')break;
+  let p=pos+hs;const end=Math.min(u.length,p+dv.getUint32(pos+4,true)),defs={};let ts=0;
+  while(p<end){
+   const h=u[p++];let lt,cts=null;
+   if(h&0x80){lt=(h>>5)&3;const o=h&31;cts=(ts&~31)+o;if(o<(ts&31))cts+=32;ts=cts}
+   else if(h&0x40){
+    lt=h&15;const le=u[p+1]===0,g=dv.getUint16(p+2,le),n=u[p+4];p+=5;
+    const f=[];let tot=0;
+    for(let i=0;i<n;i++){f.push([u[p],u[p+1],tot]);tot+=u[p+1];p+=3}
+    if(h&0x20){const nd=u[p++];for(let i=0;i<nd;i++){tot+=u[p+1];p+=3}}
+    defs[lt]={g,le,f,tot};continue;
+   }else lt=h&15;
+   const d=defs[lt];if(!d)throw new Error('FIT ไม่ถูกต้อง');
+   const v={};
+   for(const[num,sz,o]of d.f){const q=p+o;if(q+sz>u.length)break;
+    if(sz===4)v[num]=d.g===20&&num<=1?dv.getInt32(q,d.le):dv.getUint32(q,d.le);
+    else if(sz===2)v[num]=dv.getUint16(q,d.le);else if(sz===1)v[num]=u[q]}
+   p+=d.tot;
+   if(ok(v[253]))ts=v[253];
+   const T=cts!==null?cts:(ok(v[253])?v[253]:null);
+   if(d.g===20){
+    if(v[0]!==undefined&&v[1]!==undefined&&v[0]!==0x7FFFFFFF&&v[1]!==0x7FFFFFFF)pts.push([v[0]*SC,v[1]*SC]);
+    if(T!==null){if(first===null)first=T;last=T}
+    if(ok(v[5]))lastD=v[5]/100;
+   }else if(d.g===18){
+    if(v[5]!==undefined&&v[5]!==255)sport=v[5];
+    if(ok(v[9]))dist=(dist||0)+v[9]/100;
+    const tt=ok(v[8])?v[8]:v[7];if(ok(tt))secs=(secs||0)+tt/1000;if(ok(v[7]))el=(el||0)+v[7]/1000;
+    if(ok(v[2])&&start===null)start=v[2];
+   }else if(d.g===12&&sport===null&&v[0]!==undefined&&v[0]!==255)sport=v[0];
+  }
+  pos=end+2;
+ }
+ if(start===null)start=first;
+ return{pts,start:start!==null?new Date((start+FIT_EPOCH)*1000):null,dist:dist??lastD,
+  secs:secs??(first!==null?last-first:null),el:el??(first!==null?last-first:null),sport:sport===null?null:sport===1?'running':'sport '+sport};
+}
+
+/* ---------- csv ---------- */
+function parseCSV(t){
+ const rows=[];let row=[],f='',q=false;
+ for(let i=0;i<t.length;i++){const c=t[i];
+  if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+  else if(c==='"')q=true;else if(c===','){row.push(f);f=''}
+  else if(c==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(c!=='\r')f+=c}
+ if(f||row.length){row.push(f);rows.push(row)}
+ return rows;
+}
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function stravaDate(s){
+ if(!s)return null;
+ const m=/([A-Z][a-z]{2})[a-z]* (\d{1,2}), (\d{4}),? (\d{1,2}):(\d{2}):(\d{2})\s*([AP]M)?/.exec(s);
+ if(m&&m[1]in MON){let h=+m[4];if(m[7]==='PM'&&h<12)h+=12;if(m[7]==='AM'&&h===12)h=0;
+  return new Date(Date.UTC(+m[3],MON[m[1]],+m[2],h,+m[5],+m[6]))}
+ const d=new Date(s);return isNaN(d)?null:d;
+}
+function csvMeta(text){
+ const rows=parseCSV(text.replace(/^﻿/,''));if(rows.length<2)return[];
+ const Hd=rows[0].map(s=>s.trim()),ix=(n,d)=>{const i=Hd.indexOf(n);return i<0?d:i};
+ let iF=Hd.indexOf('Filename');
+ if(iF<0)iF=Hd.findIndex((_,j)=>rows.slice(1,40).some(r=>/^activities\//.test(r[j]||'')));
+ const iT=ix('Activity Type',3),iD=ix('Activity Date',1),iN=ix('Activity Name',2);
+ const iKm=Hd.indexOf('Distance'),iM=Hd.lastIndexOf('Distance')!==iKm?Hd.lastIndexOf('Distance'):-1;
+ const iMv=Hd.indexOf('Moving Time'),iEl=Hd.indexOf('Elapsed Time'),iW=Hd.findIndex(h=>/workout ?type/i.test(h));
+ const num=s=>{const x=parseFloat(String(s??'').replace(/,/g,''));return isFinite(x)&&x>0?x:null};
+ return rows.slice(1).filter(r=>r.length>3).map(r=>{
+  let dist=iM>=0?num(r[iM]):null;if(!dist&&iKm>=0){const k=num(r[iKm]);if(k)dist=k*1000}
+  return{file:iF>=0?(r[iF]||'').trim().split('/').pop():'',type:r[iT]||'',name:r[iN]||'',
+   date:stravaDate(r[iD]),dist,wt:iW>=0?r[iW]||'':'',secs:(iMv>=0?num(r[iMv]):null)??(iEl>=0?num(r[iEl]):null),el:iEl>=0?num(r[iEl]):null};
+ });
+}
+
+/* ---------- geometry ---------- */
+function hav(p){let d=0;for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,e]=p[i],r=Math.PI/180,
+ x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((e-b)*r/2)**2;d+=12742000*Math.asin(Math.sqrt(x))}return d}
+function norm(xy){
+ let a=1/0,b=1/0,c=-1/0,d=-1/0;for(const[x,y]of xy){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+ const s=Math.max(c-a,d-b)||1,ox=(1-(c-a)/s)/2,oy=(1-(d-b)/s)/2;
+ return xy.map(([x,y])=>[(x-a)/s+ox,(y-b)/s+oy]);
+}
+function shape(pts){
+ const g=pts.filter(([a,b])=>isFinite(a)&&isFinite(b)&&(a||b));if(g.length<2)return null;
+ const st=Math.max(1,Math.floor(g.length/400)),lat0=g.reduce((s,p)=>s+p[0],0)/g.length,k=Math.cos(lat0*Math.PI/180);
+ const xy=[];for(let i=0;i<g.length;i+=st)xy.push([g[i][1]*k,-g[i][0]]);
+ const l=g[g.length-1];xy.push([l[1]*k,-l[0]]);
+ return norm(xy);
+}
+
+const raceGuess=(n,wt)=>parseFloat(wt)===1||/race/i.test(wt||'')||RACE_RE.test(n||'');
+/* ---------- load ---------- */
+const status=(t,err)=>{const s=$('#status');s.textContent=t;s.className=err?'err':''};
+const prog=f=>{$('#bar').hidden=f===null;if(f!==null)$('#bar i').style.width=(f*100).toFixed(1)+'%'};
+async function load(files){
+ try{
+  status('กำลังเปิดไฟล์…');prog(0);
+  let csv=null;const jobs=[];
+  for(const f of files){
+   if(/\.zip$/i.test(f.name)){
+    for(const en of await zipEntries(f)){
+     if(/(^|\/)activities\.csv$/i.test(en.name))csv=new TextDecoder().decode(await zipRead(f,en));
+     else if(/(^|\/)activities\/[^/]+\.(gpx|tcx|fit)(\.gz)?$/i.test(en.name))jobs.push({key:en.name.split('/').pop(),get:()=>zipRead(f,en)});
+    }
+   }else if(/activities\.csv$/i.test(f.name))csv=await f.text();
+   else if(/\.(gpx|tcx|fit)(\.gz)?$/i.test(f.name))jobs.push({key:f.name,get:async()=>new Uint8Array(await f.arrayBuffer())});
+  }
+  const meta=csv?csvMeta(csv):[],byFile=new Map(meta.filter(m=>m.file).map(m=>[m.file,m]));
+  const todo=jobs.filter(j=>{const m=byFile.get(j.key);return!m||RUN_RE.test(m.type)});
+  if(!todo.length&&!meta.some(m=>RUN_RE.test(m.type)))throw new Error('ไม่เจอไฟล์กิจกรรมวิ่ง ลองเลือกไฟล์ ZIP ที่ได้จาก Strava');
+  const out=[],used=new Set();let bad=0;
+  for(let i=0;i<todo.length;i++){
+   const j=todo[i],m=byFile.get(j.key);
+   if(i%5===0){status(`กำลังอ่านกิจกรรม ${i+1} / ${todo.length}`);prog(i/todo.length);await new Promise(r=>setTimeout(r))}
+   try{
+    let b=await j.get(),k=j.key.toLowerCase();
+    if(k.endsWith('.gz')){if(b[0]===0x1f&&b[1]===0x8b)b=await inflate(new Blob([b]),'gzip');k=k.slice(0,-3)}
+    const r=k.endsWith('.fit')?parseFIT(b):(t=>k.endsWith('.gpx')?parseGPX(t):parseTCX(t))(new TextDecoder().decode(b));
+    if(!m&&r.sport&&!/^\d+$/.test(r.sport)&&!RUN_RE.test(r.sport))continue;
+    used.add(j.key);
+    const date=r.start||m?.date;if(!date)continue;
+    const name=m?.name||r.name||'';
+    out.push({date,name,auto:raceGuess(name,m?.wt),dist:m?.dist||r.dist||hav(r.pts),secs:m?.secs??r.secs??0,el:m?.el??r.el??r.secs??null,shape:shape(r.pts)});
+   }catch(e){bad++}
+  }
+  for(const m of meta)if(RUN_RE.test(m.type)&&!used.has(m.file)&&m.date)out.push({date:m.date,name:m.name,auto:raceGuess(m.name,m.wt),dist:m.dist||0,secs:m.secs||0,el:m.el,shape:null});
+  prog(null);
+  if(!out.length)throw new Error('อ่านไฟล์ได้แต่ไม่เจอกิจกรรมวิ่ง');
+  runs=out.sort((a,b)=>a.date-b.date);
+  const ys=[...new Set(runs.map(r=>r.date.getFullYear()))].sort((a,b)=>b-a),cur=+$('#year').value;
+  $('#year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
+  $('#year').value=ys.includes(cur)?cur:ys.includes(2026)?2026:ys[0];
+  status(`เจอการวิ่งทั้งหมด ${runs.length} ครั้ง`+(bad?` (อ่านไม่ได้ ${bad} ไฟล์)`:''));
+  $('#cap').hidden=true;$('#howto').open=false;list();render();
+ }catch(e){prog(null);status(e.message||'อ่านไฟล์ไม่ได้',true)}
+}
+
+/* ---------- sample ---------- */
+function sample(){
+ let s=11;const rnd=()=>(s=s*16807%2147483647)/2147483647,o=[];
+ for(let i=0;i<96;i++){
+  const amp=[0,0,0,0].map(()=>rnd()*.32),ph=amp.map(()=>rnd()*6.3),sq=.55+rnd()*.45,xy=[],ob=rnd()<.22;
+  for(let j=0;j<=140;j++){const t=j/140*Math.PI*2;let r=1;amp.forEach((a,q)=>r+=a*Math.sin((q+2)*t+ph[q]));
+   xy.push(ob?[Math.sin(t/2)*.9+Math.sin(t*1.5+ph[0])*.08,Math.sin(t/2)*.4*sq+(j>70?.04:0)]:[Math.cos(t)*r,Math.sin(t)*r*sq])}
+  const d=new Date(2026,0,1+Math.floor(i*3.6+rnd()*2),6);
+  const big=i%13===0;o.push({date:d,name:big?'Sample race '+(i/13+1):'Easy run',auto:big&&i%26===0,dist:(3+rnd()*9+(big?12:0))*1000,secs:0,shape:norm(xy)});
+ }
+ o.forEach(r=>r.el=r.secs=r.dist/1000*(r.auto?300:360));return o;
+}
+
+/* ---------- poster ---------- */
+const fmt=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+function draw(list,year,name,th){
+ const c=$('#cv').getContext('2d'),P=64,F='Inter,"Noto Sans Thai",sans-serif',FN=F;
+ c.fillStyle=th.bg;c.fillRect(0,0,W,H);c.textBaseline='alphabetic';c.textAlign='left';
+ const km=list.reduce((s,r)=>s+r.dist,0)/1000,hrs=list.reduce((s,r)=>s+r.secs,0)/3600;
+ const longest=list.reduce((a,r)=>!a||r.dist>a.dist?r:a,null),races=list.filter(isRace);
+ const rule=()=>{};
+ c.fillStyle=th.mut;c.font=`300 22px ${F}`;c.fillText($('#title').value.trim()||'Running Recap',P,P+22);
+ c.textAlign='right';c.fillStyle=th.ink;c.fillText(name||'',W-P,P+22);
+ c.textAlign='left';c.font=`800 112px ${FN}`;c.fillText(String(year),P-4,P+132);
+ if(list.length){c.textAlign='right';c.fillStyle=th.mut;c.font=`300 19px ${F}`;c.fillText('First – latest run',W-P,P+92);
+  c.fillStyle=th.ink;c.font=`700 34px ${FN}`;c.fillText(dm(list[0].date)+' – '+dm(list[list.length-1].date),W-P,P+132);c.textAlign='left'}
+ rule(P+158);
+ const st=[[fmt(km,km<100?1:0),'Total distance (km)'],[fmt(list.length,0),'Total run activities'],[fmt(hrs,hrs<10?1:0),'Running time (hours)'],[longest?fmt(longest.dist/1000,1):'0','Longest distance (km)']];
+ const cw=(W-2*P)/4;
+ st.forEach(([v,l],i)=>{const x=P+i*cw;c.fillStyle=th.ink;c.font=`700 40px ${FN}`;c.fillText(v,x,P+238);
+  c.fillStyle=th.mut;c.font=`300 18px ${F}`;c.fillText(l,x,P+190)});
+ rule(P+264);
+ const nc=races.length<=4?1:2,shown=Math.min(races.length,8),rs=races.slice(0,races.length>8?7:8),
+  stripH=races.length?46+Math.ceil(shown/nc)*30:0,sTop=H-P-134-stripH;
+ const gx=P,gy=P+288,gw=W-2*P,gh=(races.length?sTop-40:H-P-150)-gy,sh=list.filter(r=>r.shape);
+ if(sh.length){
+  let best=0,cols=1;for(let k=1;k<=sh.length;k++){const s=Math.min(gw/k,gh/Math.ceil(sh.length/k));if(s>best){best=s;cols=k}}
+  const rows=Math.ceil(sh.length/cols),ox=gx+(gw-cols*best)/2,oy=gy+(gh-rows*best)/2,pad=best*.12,inner=best-2*pad;
+  c.save();c.globalAlpha=th.ha||.26;c.fillStyle=th.acc;
+  sh.forEach((r,i)=>{if(isRace(r))c.fillRect(ox+(i%cols)*best,oy+Math.floor(i/cols)*best,best,best)});
+  c.restore();
+  c.save();c.globalAlpha=.3;c.fillStyle=th.mut;
+  sh.forEach((_,i)=>{const cx=ox+(i%cols)*best,cy=oy+Math.floor(i/cols)*best;
+   c.fillRect(cx+best-1,cy,2,best);c.fillRect(cx,cy+best-1,best,2);
+   if(i<cols)c.fillRect(cx,cy-1,best,2);if(i%cols===0)c.fillRect(cx-1,cy,2,best)});
+  c.restore();
+  c.lineJoin=c.lineCap='round';const base=Math.max(1,Math.min(2.6,best*.022));
+  sh.forEach((r,i)=>{const x0=ox+(i%cols)*best+pad,y0=oy+Math.floor(i/cols)*best+pad;
+   const rc=isRace(r);c.strokeStyle=rc?(th.rs||th.acc):th.route;c.lineWidth=base*(rc?1.8:1);c.beginPath();
+   r.shape.forEach(([x,y],k)=>k?c.lineTo(x0+x*inner,y0+y*inner):c.moveTo(x0+x*inner,y0+y*inner));c.stroke()});
+ }else{c.fillStyle=th.mut;c.font=`300 24px ${F}`;c.textAlign='center';
+  c.fillText(list.length?'No GPS routes this year':'No runs this year',W/2,gy+gh/2);c.textAlign='left'}
+ if(races.length){rule(sTop-20);const cw2=(W-2*P)/nc;
+  c.fillStyle=th.mut;c.font=`300 19px ${F}`;c.fillText('Race days',P,sTop+16);
+  const items=races.length>8?[...rs,null]:rs;
+  items.forEach((r,i)=>{const x=P+(i%nc)*cw2,y=sTop+46+Math.floor(i/nc)*30;
+   if(!r){c.fillStyle=th.mut;c.font=`300 19px ${F}`;c.fillText('+'+(races.length-7)+' more',x,y);return}
+   c.fillStyle=th.rd||th.acc;c.font=`700 19px ${FN}`;c.fillText(dm(r.date),x,y);
+   const km=fmt(r.dist/1000,1)+' km';c.font=`700 18px ${FN}`;c.textAlign='right';c.fillStyle=th.mut;c.fillText(km,x+cw2-20,y);
+   const tm=rtime(r);c.fillStyle=th.ink;c.font=`700 19px ${FN}`;if(tm)c.fillText(tm,x+cw2-20-96,y);
+   const tw=Math.max(80,tm?c.measureText(tm).width:0);c.textAlign='left';
+   let n=rname(r)||'Race',mw=cw2-20-96-tw-84-20,fs=19;
+   do{c.font=`300 ${fs}px ${F}`}while(c.measureText(n).width>mw&&--fs>14);
+   if(c.measureText(n).width>mw){while(n.length>1&&c.measureText(n+'…').width>mw)n=n.slice(0,-1);n+='…'}c.fillText(n,x+84,y)});}
+ rule(H-P-136);c.fillStyle=th.mut;c.font=`300 17px ${F}`;c.fillText('Monthly mileage (km)',P,H-P-108);
+ const mk=Array(12).fill(0);list.forEach(r=>mk[r.date.getMonth()]+=r.dist/1000);
+ const mx=Math.max(...mk,1),by=H-P-26,bh=46,bw=(W-2*P)/12;c.textAlign='center';
+ mk.forEach((v,i)=>{const h=Math.max(v?3:1,v/mx*bh),x=P+i*bw;c.fillStyle=v?th.bar:th.mut;c.globalAlpha=v?1:.4;
+  c.fillRect(x+14,by-h,bw-28,h);c.globalAlpha=1;c.fillStyle=th.mut;c.font=`300 17px ${F}`;
+  c.fillText(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i],x+bw/2,by+24);
+  if(v>0){c.fillStyle=th.ink;c.font=`700 16px ${FN}`;c.fillText(fmt(v,v<10?1:0),x+bw/2,by-h-8)}});
+ c.textAlign='left';
+}
+let rq=0;
+async function render(){
+ const id=++rq;
+ try{await Promise.all(['800 112px Inter','700 40px Inter','300 22px Inter','300 19px "Noto Sans Thai"'].map(f=>document.fonts.load(f)))}catch(e){}
+ if(id!==rq)return;
+ const year=+$('#year').value,list=data().filter(r=>r.date.getFullYear()===year);
+ draw(list,year,$('#name').value.trim(),THEMES[theme]);
+ $('#cv').toBlob(b=>{if(id!==rq||!b)return;if(lastUrl)URL.revokeObjectURL(lastUrl);lastUrl=URL.createObjectURL(b);$('#out').src=lastUrl},'image/png');
+}
+
+function list(){nameList();
+ const y=+$('#year').value,q=$('#rq').value.trim().toLowerCase(),all=data();
+ const rows=all.map((r,i)=>[r,i]).filter(([r])=>r.date.getFullYear()===y&&(!q||(r.name+' '+(names[String(+r.date)]||'')).toLowerCase().includes(q)));
+ $('#rl').innerHTML=rows.length?rows.map(([r,i])=>`<button type="button" data-i="${i}" aria-pressed="${isRace(r)}"><span>${dm(r.date)}</span><span>${esc(rname(r)||'Run')}</span><span>${fmt(r.dist/1000,1)} km</span></button>`).join(''):'<p>ไม่มีกิจกรรม</p>';
+}
+$('#rl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=data()[+b.dataset.i],v=!isRace(r);
+ marks[String(+r.date)]=v;saveMarks();b.setAttribute('aria-pressed',v);nameList();render()});
+$('#rq').addEventListener('input',list);
+function nameList(){
+ const y=+$('#year').value,rs=data().filter(r=>r.date.getFullYear()===y&&isRace(r));
+ $('#rnbox').hidden=!rs.length;
+ $('#rn').innerHTML=rs.map(r=>`<label><span>${dm(r.date)}</span><input type="text" maxlength="90" data-k="${+r.date}" value="${esc(names[String(+r.date)]||'')}" placeholder="${esc(r.name||'Race')}" aria-label="ชื่องานวิ่งวันที่ ${dm(r.date)}"><input type="text" maxlength="10" data-t="${+r.date}" value="${esc(times[String(+r.date)]||'')}" placeholder="${esc(fmtT(r.secs)||'h:mm:ss')}" aria-label="เวลาจบวันที่ ${dm(r.date)}"></label>`).join('');
+}
+let nt2;$('#rn').addEventListener('input',e=>{const t=e.target.dataset.t;
+ if(t){const v=e.target.value.trim();if(v)times[t]=v;else delete times[t];try{localStorage.setItem('poster-race-times',JSON.stringify(times))}catch(x){}clearTimeout(nt2);nt2=setTimeout(render,250);return}
+ const k=e.target.dataset.k;if(!k)return;const v=e.target.value.trim();
+ if(v)names[k]=v;else delete names[k];try{localStorage.setItem('poster-race-names',JSON.stringify(names))}catch(x){}
+ const r=data().find(r=>String(+r.date)===k),b=r&&$(`#rl button[data-i="${data().indexOf(r)}"] span:nth-child(2)`);if(b)b.textContent=rname(r)||'Run';
+ clearTimeout(nt2);nt2=setTimeout(render,250)});
+/* ---------- controls ---------- */
+$('#themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===theme}"><i style="background:${t.bg}"></i>${t.label}</button>`).join('');
+$('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;
+ for(const x of $('#themes').children)x.setAttribute('aria-pressed',x===b);render()});
+$('#year').addEventListener('change',()=>{list();render()});
+let nt;$('#name').addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(render,200)});
+$('#title').addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(render,200)});
+$('#file').addEventListener('change',e=>{if(e.target.files.length)load([...e.target.files]);e.target.value=''});
+const dz=$('#drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>{const f=[...e.dataTransfer.files];if(f.length)load(f)});
+$('#dl').addEventListener('click',async()=>{
+ if(!downloads)return;const m=$('#dlmsg');
+ try{const b=await new Promise(r=>$('#cv').toBlob(r,'image/png'));
+  await downloads.save({filename:`running-poster-${$('#year').value}.png`,data:b});m.textContent='บันทึกแล้ว'}
+ catch(e){m.textContent=e&&e.code==='declined'?'ยกเลิกการบันทึก':'บันทึกไม่ได้ ลองกดค้างที่รูปแล้วเลือกบันทึกรูปแทน'}
+});
+downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
+$('#dl').hidden=false;
+list();render();
+}
+</script>
+</body>
+</html>
