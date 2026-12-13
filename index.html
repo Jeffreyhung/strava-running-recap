@@ -445,7 +445,7 @@ const fmt=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFracti
 function draw(list,year,name,th){
  const S=SIZES[size],LT=THEMES[theme].lt||300;W=S.w;H=S.h;const cv=$('#cv');if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
  const c=cv.getContext('2d'),P=64,T=P+S.t,B=H-P-S.b,F='Inter,"Noto Sans Thai",sans-serif',FN=F;
- c.shadowColor='transparent';c.shadowBlur=0;if(th.clear){c.clearRect(0,0,W,H);c.shadowColor='rgba(0,0,0,.7)';c.shadowBlur=12}else{c.fillStyle=th.bg;c.fillRect(0,0,W,H)}c.textBaseline='alphabetic';c.textAlign='left';
+ c.shadowColor='transparent';c.shadowBlur=0;if(th.clear){c.clearRect(0,0,W,H);c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=8}else{c.fillStyle=th.bg;c.fillRect(0,0,W,H)}c.textBaseline='alphabetic';c.textAlign='left';
  const km=list.reduce((s,r)=>s+r.dist,0)/1000,hrs=list.reduce((s,r)=>s+r.secs,0)/3600;
  const longest=list.reduce((a,r)=>!a||r.dist>a.dist?r:a,null),races=list.filter(isRace);
  const rule=()=>{};
@@ -463,6 +463,7 @@ function draw(list,year,name,th){
  const M=S.maxR||16,many=races.length>8,rh=many?26:30,fz=many?17:19,dw=many?72:84,to=many?88:96,nc=races.length<=4?1:2,shown=Math.min(races.length,M),rs=races.slice(0,races.length>M?M-1:M),
   stripH=races.length?46+Math.ceil(shown/nc)*rh:0,sTop=B-134-stripH;
  const gx=P,gy=T+288,gw=W-2*P,gh=(races.length?sTop-40:B-150)-gy,sh=list.filter(r=>r.shape);
+ c.save();c.shadowColor='transparent';c.shadowBlur=0;
  if(sh.length){
   let best=0,cols=1;for(let k=1;k<=sh.length;k++){const s=Math.min(gw/k,gh/Math.ceil(sh.length/k));if(s>best){best=s;cols=k}}
   const rows=Math.ceil(sh.length/cols),ox=gx+(gw-cols*best)/2,oy=gy+(gh-rows*best)/2,pad=best*.12,inner=best-2*pad;
@@ -481,6 +482,7 @@ function draw(list,year,name,th){
    r.shape.forEach(([x,y],k)=>k?c.lineTo(x0+x*inner,y0+y*inner):c.moveTo(x0+x*inner,y0+y*inner));c.stroke()});
  }else{c.fillStyle=th.mut;c.font=`${LT} 24px ${F}`;c.textAlign='center';
   c.fillText(list.length?'No GPS routes this year':'No runs this year',W/2,gy+gh/2);c.textAlign='left'}
+ c.restore();
  if(races.length){rule(sTop-20);const cw2=(W-2*P)/nc;
   c.fillStyle=th.mut;c.font=`${LT} 19px ${F}`;c.fillText('Race days',P,sTop+16);
   const items=races.length>M?[...rs,null]:rs;
