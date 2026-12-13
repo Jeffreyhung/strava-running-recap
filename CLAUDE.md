@@ -5,6 +5,7 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 ## Layout
 
 - `index.html` — the whole app: HTML, CSS and one inline `<script>` block. No build step, no dependencies. Fonts come from Google Fonts (Inter, Figtree, Noto Sans Thai).
+- `og.png` — 1200×630 share image used by the Open Graph / Twitter tags in `<head>` (absolute URLs on `running-recap-ti6q.vercel.app`; update them if the domain changes).
 - `tools/make_test_export.py` — builds a fake Strava export (`tools/export_test.zip`) with GPX/TCX/FIT (+ .gz) runs, a ride, a treadmill run and race-named activities. Run `python3 tools/make_test_export.py` from the repo root.
 
 ## Script sections (inside `index.html`, in order)
