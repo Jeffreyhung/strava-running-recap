@@ -187,7 +187,7 @@ const L={"th": {"sub": "ใส่ไฟล์ ZIP จาก Strava แล้ว�
 let lang='th';try{lang=localStorage.getItem('poster-lang')||((navigator.language||'').toLowerCase().startsWith('th')?'th':'en')}catch(e){}
 const t=(k,...a)=>(L[lang][k]??L.th[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const E=(k,...a)=>Object.assign(new Error(k),{k,a});
-let W=1080,H=1350;const SIZES={post:{label:'Post 4:5',w:1080,h:1350,t:0,b:0},story:{label:'Story 9:16',w:1080,h:1920,t:60,b:70},square:{label:'Square 1:1',w:1080,h:1080,t:0,b:0}};let size='post';
+let W=1080,H=1350;const SIZES={post:{label:'Post 4:5',w:1080,h:1350,t:0,b:0},story:{label:'Story 9:16',w:1080,h:1920,t:60,b:70},square:{label:'Square 1:1',w:1080,h:1080,t:0,b:0,maxR:8}};let size='post';
 const FIT_EPOCH=631065600,SC=180/2147483648;
 const RUN_RE=/run|วิ่ง|lari|corsa|course|lauf|carrera|hardloop|löp|бег|跑|ラン/i;
 const THEMES={
@@ -452,8 +452,8 @@ function draw(list,year,name,th){
  st.forEach(([v,l],i)=>{const x=P+i*cw;c.fillStyle=th.ink;c.font=`700 40px ${FN}`;c.fillText(v,x,T+238);
   c.fillStyle=th.mut;c.font=`300 18px ${F}`;c.fillText(l,x,T+190)});
  rule(T+264);
- const nc=races.length<=4?1:2,shown=Math.min(races.length,8),rs=races.slice(0,races.length>8?7:8),
-  stripH=races.length?46+Math.ceil(shown/nc)*30:0,sTop=B-134-stripH;
+ const M=S.maxR||15,many=races.length>8,rh=many?26:30,fz=many?17:19,dw=many?72:84,to=many?88:96,nc=races.length<=4?1:2,shown=Math.min(races.length,M),rs=races.slice(0,races.length>M?M-1:M),
+  stripH=races.length?46+Math.ceil(shown/nc)*rh:0,sTop=B-134-stripH;
  const gx=P,gy=T+288,gw=W-2*P,gh=(races.length?sTop-40:B-150)-gy,sh=list.filter(r=>r.shape);
  if(sh.length){
   let best=0,cols=1;for(let k=1;k<=sh.length;k++){const s=Math.min(gw/k,gh/Math.ceil(sh.length/k));if(s>best){best=s;cols=k}}
@@ -475,16 +475,17 @@ function draw(list,year,name,th){
   c.fillText(list.length?'No GPS routes this year':'No runs this year',W/2,gy+gh/2);c.textAlign='left'}
  if(races.length){rule(sTop-20);const cw2=(W-2*P)/nc;
   c.fillStyle=th.mut;c.font=`300 19px ${F}`;c.fillText('Race days',P,sTop+16);
-  const items=races.length>8?[...rs,null]:rs;
-  items.forEach((r,i)=>{const x=P+(i%nc)*cw2,y=sTop+46+Math.floor(i/nc)*30;
-   if(!r){c.fillStyle=th.mut;c.font=`300 19px ${F}`;c.fillText('+'+(races.length-7)+' more',x,y);return}
-   c.fillStyle=th.rd||th.acc;c.font=`700 19px ${FN}`;c.fillText(dm(r.date),x,y);
-   const km=fmt(r.dist/1000,1)+' km';c.font=`700 18px ${FN}`;c.textAlign='right';c.fillStyle=th.mut;c.fillText(km,x+cw2-20,y);
-   const tm=rtime(r);c.fillStyle=th.ink;c.font=`700 19px ${FN}`;if(tm)c.fillText(tm,x+cw2-20-96,y);
+  const items=races.length>M?[...rs,null]:rs;
+  const rowsN=Math.ceil(items.length/nc),gap=nc>1?44:20;
+  items.forEach((r,i)=>{const x=P+Math.floor(i/rowsN)*cw2,y=sTop+46+(i%rowsN)*rh;
+   if(!r){c.fillStyle=th.mut;c.font=`300 ${fz}px ${F}`;c.fillText('+'+(races.length-(M-1))+' more',x,y);return}
+   c.fillStyle=th.rd||th.acc;c.font=`700 ${fz}px ${FN}`;c.fillText(dm(r.date),x,y);
+   const km=fmt(r.dist/1000,1)+' km';c.font=`700 ${fz-1}px ${FN}`;c.textAlign='right';c.fillStyle=th.mut;c.fillText(km,x+cw2-gap,y);
+   const tm=rtime(r);c.fillStyle=th.ink;c.font=`700 ${fz}px ${FN}`;if(tm)c.fillText(tm,x+cw2-gap-to,y);
    const tw=Math.max(80,tm?c.measureText(tm).width:0);c.textAlign='left';
-   let n=rname(r)||'Race',mw=cw2-20-96-tw-84-20,fs=19;
-   do{c.font=`300 ${fs}px ${F}`}while(c.measureText(n).width>mw&&--fs>14);
-   if(c.measureText(n).width>mw){while(n.length>1&&c.measureText(n+'…').width>mw)n=n.slice(0,-1);n+='…'}c.fillText(n,x+84,y)});}
+   let n=rname(r)||'Race',mw=cw2-gap-to-tw-dw-20,fs=fz;
+   do{c.font=`300 ${fs}px ${F}`}while(c.measureText(n).width>mw&&--fs>12);
+   if(c.measureText(n).width>mw){while(n.length>1&&c.measureText(n+'…').width>mw)n=n.slice(0,-1);n+='…'}c.fillText(n,x+dw,y)});}
  rule(B-136);c.fillStyle=th.mut;c.font=`300 17px ${F}`;c.fillText('Monthly mileage (km)',P,B-108);
  const mk=Array(12).fill(0);list.forEach(r=>mk[r.date.getMonth()]+=r.dist/1000);
  const mx=Math.max(...mk,1),by=B-26,bh=46,bw=(W-2*P)/12;c.textAlign='center';
