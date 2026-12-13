@@ -449,7 +449,7 @@ const fmt=(x,d)=>x.toLocaleString('en-US',{maximumFractionDigits:d,minimumFracti
 function draw(list,year,name,th){
  const S=SIZES[size],LT=THEMES[theme].lt||300;W=S.w;H=S.h;const cv=$('#cv');if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
  const c=cv.getContext('2d'),P=64,T=P+S.t,B=H-P-S.b,F='Inter,"Noto Sans Thai",sans-serif',FN=F;
- c.shadowColor='transparent';c.shadowBlur=0;if(th.clear){c.clearRect(0,0,W,H);c.shadowColor=th.sh||'rgba(0,0,0,.55)';c.shadowBlur=8}else{c.fillStyle=th.bg;c.fillRect(0,0,W,H)}c.textBaseline='alphabetic';c.textAlign='left';
+ c.shadowColor='transparent';c.shadowBlur=0;if(th.clear){c.clearRect(0,0,W,H)}else{c.fillStyle=th.bg;c.fillRect(0,0,W,H)}c.textBaseline='alphabetic';c.textAlign='left';
  const km=list.reduce((s,r)=>s+r.dist,0)/1000,hrs=list.reduce((s,r)=>s+r.secs,0)/3600;
  const longest=list.reduce((a,r)=>!a||r.dist>a.dist?r:a,null),races=list.filter(isRace);
  const rule=()=>{};
@@ -510,7 +510,7 @@ function draw(list,year,name,th){
  c.textAlign='left';
 }
 let ink='light';try{ink=localStorage.getItem('poster-ink')||'light'}catch(e){}
-function curTheme(){const th=THEMES[theme];return th.clear&&ink==='dark'?{...th,ink:'#111111',mut:'#111111',bar:'#111111',route:'#f04800',rd:'#e04400',gl:'rgba(0,0,0,.4)',sh:'rgba(255,255,255,.6)'}:th}
+function curTheme(){const th=THEMES[theme];return th.clear&&ink==='dark'?{...th,ink:'#111111',mut:'#111111',bar:'#111111',route:'#f04800',rd:'#e04400',gl:'rgba(0,0,0,.4)'}:th}
 let rq=0;
 async function render(){
  const id=++rq;
