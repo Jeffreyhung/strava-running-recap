@@ -1,11 +1,12 @@
 # Running Recap
 
-A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a "Running Recap" poster (Post 1080×1350, Story 1080×1920, or Square 1080×1080) of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on Vercel as a static site, with Vercel Web Analytics (page views and visitors) via the `/_vercel/insights/script.js` tag in `<head>`; Web Analytics must be enabled for the project in the Vercel dashboard. Custom events need a Pro plan, so none are sent.
+A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or loose activity files) and gets a "Running Recap" poster (Post 1080×1350, Story 1080×1920, or Square 1080×1080) of every run's route shape, yearly stats, race days and monthly mileage, saved as PNG. Everything runs in the browser; no file ever leaves the device. Deployed on GitHub Pages (branch `main`, root) at `https://jeffreyhung.github.io/strava-running-recap/`, with no analytics. `.nojekyll` turns off Jekyll processing.
 
 ## Layout
 
-- `index.html` — the whole app: HTML, CSS and one inline `<script>` block. No build step, no dependencies. Fonts come from Google Fonts (Inter, Figtree, Noto Sans Thai).
-- `og.png` — 1200×630 share image used by the Open Graph / Twitter tags in `<head>` (absolute URLs on `running-recap-ti6q.vercel.app`; update them if the domain changes).
+- `index.html` — the whole app: HTML, CSS and one inline `<script>` block. No build step, no dependencies. Fonts come from Google Fonts (Inter, Figtree).
+- The canonical and `og:url` tags in `<head>` are absolute URLs on the Pages domain; update them if it changes. There is no share image (`og.png` was never in this fork).
+- `tools/update_csp_hash.py` — the `Content-Security-Policy` meta tag in `<head>` allows only the inline script, by SHA-256 hash, plus inline styles, Google Fonts and `blob:`/`data:` images, with `connect-src 'none'`. **Run `python3 tools/update_csp_hash.py` after every edit to the script block**, or the browser will refuse to run it. Inline event handlers (`onclick=` etc.) and external scripts are blocked; use `addEventListener`.
 - `tools/make_test_export.py` — builds a fake Strava export (`tools/export_test.zip`) with GPX/TCX/FIT (+ .gz) runs, a ride, a treadmill run and race-named activities. Run `python3 tools/make_test_export.py` from the repo root.
 
 ## Script sections (inside `index.html`, in order)
@@ -24,7 +25,7 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 - Distances in metres internally, shown in km. Times in seconds; race time uses moving time (`secs`) unless the user typed one.
 - Dates on the poster are `d/m` (`dm()`), local time.
 - Values from files (activity names) are escaped with `esc()` before going into HTML.
-- UI copy is bilingual (Thai/English). All UI strings live in the `L` dictionary at the top of the script: static elements carry `data-i` (innerHTML), `data-ip` (placeholder) or `data-ia` (alt) keys; dynamic text uses `t(key, ...args)` with `{0}` placeholders, and errors are thrown as `E(key, ...args)` so they re-translate. `applyLang()` switches language; choice is kept in localStorage `poster-lang` (default from `navigator.language`). Add every new string to both `th` and `en`. Poster text stays English.
+- UI copy is English only (the Thai translation and language toggle from upstream were removed). All UI strings live in the `L.en` dictionary at the top of the script: static elements carry `data-i` (innerHTML), `data-ip` (placeholder) or `data-ia` (alt) keys; dynamic text uses `t(key, ...args)` with `{0}` placeholders, and errors are thrown as `E(key, ...args)`. `applyLang()` writes the strings into the page at startup.
 
 ## Testing
 

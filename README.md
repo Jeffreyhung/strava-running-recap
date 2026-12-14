@@ -12,9 +12,10 @@ Turn your Strava export into a year-in-running poster: every run's route shape, 
 
 Static site, no build. Open `index.html` in a browser, or run `npx serve .`.
 
+After editing the script in `index.html`, run `python3 tools/update_csp_hash.py` to refresh the hash in the Content-Security-Policy tag; the page will not run without it.
+
 Make test data: `python3 tools/make_test_export.py` → `tools/export_test.zip`.
 
-## Deploy (Vercel)
+## Deploy (GitHub Pages)
 
-- Dashboard: New Project → import this GitHub repo → Framework preset "Other", no build command, output directory `.` → Deploy.
-- Or CLI: `npm i -g vercel`, then `vercel` (preview) and `vercel --prod`.
+Repo Settings → Pages → Source "Deploy from a branch" → `main`, folder `/ (root)`. The site is served at https://jeffreyhung.github.io/strava-running-recap/. `.nojekyll` makes Pages serve the files as they are.
