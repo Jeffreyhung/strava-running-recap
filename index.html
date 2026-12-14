@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/qI8uChRj0SqUVgLGtM7ZxGNtnAcDI9IcRxkP5jsjNI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q2F10a+OZrCmwJtZYHrUoV/2SNhUfp8uVoX06GOFGK8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Running Recap</title>
 <meta name="description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
@@ -93,10 +93,11 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 .chips button i{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid rgba(128,128,128,.4)}
 .chips button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .note{color:var(--mut);font-size:13px;margin:12px 0 0}
+.foot{max-width:1320px;margin:auto;padding:0 20px 32px;color:var(--mut);font-size:13px;text-align:center}.foot p{margin:0}.foot a{color:inherit}
 .hint{color:var(--mut);font-size:14px;margin:0 0 8px}
 .rl{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px}
 @media(min-width:1000px){.rl{max-height:380px}}
-.rl button{display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;align-items:center;font-size:15px}
+.rl button{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;align-items:center;font-size:15px}
 .rl button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
 .rl button span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rl button span:nth-child(3){color:var(--mut);font-variant-numeric:tabular-nums}
@@ -104,7 +105,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 .rl button[aria-pressed=true] span:first-child{color:var(--red);font-weight:700}
 .rl p{margin:0;padding:12px;color:var(--mut);font-size:14px}
 .rn{display:grid;gap:8px}
-.rn label{display:grid;grid-template-columns:3.4em minmax(0,1fr) 6.6em;gap:10px;align-items:center}
+.rn label{display:grid;grid-template-columns:4.2em minmax(0,1fr) 6.6em;gap:10px;align-items:center}
 .rn label span{color:var(--red);font-weight:700}
 </style>
 <main>
@@ -178,12 +179,13 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <small id="dlmsg" data-i="dlmsg">On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.</small>
 </section>
 </main>
+<footer class="foot"><p data-i="fork">Forked from <a href="https://github.com/xraaan123/running-recap">xraaan123/running-recap</a></p></footer>
 <canvas id="cv" width="1080" height="1350" hidden></canvas>
 
 <script>
 {
 const $=s=>document.querySelector(s);
-const L={"en": {"sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open <a href=\"https://www.strava.com\">strava.com</a> in a <b>web browser</b> (Chrome, Safari) and log in. <b>The Strava app can’t do this</b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to <b>Settings</b> and <b>My Account</b>.", "h3": "Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.", "h4": "Under Download Request, click <b>Request Your Archive</b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.", "h6": "Come back here, click <b>Choose your Strava ZIP</b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange"}};
+const L={"en": {"fork": "Forked from <a href=\"https://github.com/xraaan123/running-recap\">xraaan123/running-recap</a>", "sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open <a href=\"https://www.strava.com\">strava.com</a> in a <b>web browser</b> (Chrome, Safari) and log in. <b>The Strava app can’t do this</b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to <b>Settings</b> and <b>My Account</b>.", "h3": "Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.", "h4": "Under Download Request, click <b>Request Your Archive</b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.", "h6": "Come back here, click <b>Choose your Strava ZIP</b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange"}};
 const t=(k,...a)=>(L.en[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const E=(k,...a)=>Object.assign(new Error(k),{k,a});
 let W=1080,H=1350;const SIZES={post:{label:'Post 4:5',w:1080,h:1350,t:0,b:0},story:{label:'Story 9:16',w:1080,h:1920,t:60,b:70},square:{label:'Square 1:1',w:1080,h:1080,t:0,b:0,maxR:8}};let size='post';
@@ -199,7 +201,8 @@ const THEMES={
 let theme='black',runs=null,downloads=null,lastUrl=null,sampleRuns=null;
 const RACE_RE=/race|marathon|fun ?run|ultra|\bhm\b|\bfm\b|trail (run )?\d|series|half|\b(5|10|21|42)(\.\d+)?\s?km?\b/i;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const dm=d=>d.getDate()+'/'+(d.getMonth()+1);
+const MMM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dm=d=>d.getDate()+' '+MMM[d.getMonth()];
 let marks={};try{marks=JSON.parse(localStorage.getItem('poster-races')||'{}')}catch(e){}
 const saveMarks=()=>{try{localStorage.setItem('poster-races',JSON.stringify(marks))}catch(e){}};
 let names={};try{names=JSON.parse(localStorage.getItem('poster-race-names')||'{}')}catch(e){}
@@ -452,7 +455,7 @@ function draw(list,year,name,th){
  st.forEach(([v,l],i)=>{const x=P+i*cw;c.fillStyle=th.ink;c.font=`700 40px ${FN}`;c.fillText(v,x,T+238);
   c.fillStyle=th.mut;c.font=`${LT} 18px ${F}`;c.fillText(l,x,T+190)});
  rule(T+264);
- const M=S.maxR||16,many=races.length>8,rh=many?26:30,fz=many?17:19,dw=many?72:84,to=many?88:96,nc=races.length<=4?1:2,shown=Math.min(races.length,M),rs=races.slice(0,races.length>M?M-1:M),
+ const M=S.maxR||16,many=races.length>8,rh=many?26:30,fz=many?17:19,dw=many?80:92,to=many?88:96,nc=races.length<=4?1:2,shown=Math.min(races.length,M),rs=races.slice(0,races.length>M?M-1:M),
   stripH=races.length?46+Math.ceil(shown/nc)*rh:0,sTop=B-134-stripH;
  const gx=P,gy=T+288,gw=W-2*P,gh=(races.length?sTop-40:B-150)-gy,sh=list.filter(r=>r.shape);
  c.save();c.shadowColor='transparent';c.shadowBlur=0;
@@ -493,7 +496,7 @@ function draw(list,year,name,th){
  const mx=Math.max(...mk,1),by=B-26,bh=46,bw=(W-2*P)/12;c.textAlign='center';
  mk.forEach((v,i)=>{const h=Math.max(v?3:1,v/mx*bh),x=P+i*bw;c.fillStyle=v?th.bar:th.mut;c.globalAlpha=v?1:.4;
   c.fillRect(x+14,by-h,bw-28,h);c.globalAlpha=1;c.fillStyle=th.mut;c.font=`${LT} 17px ${F}`;
-  c.fillText(['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i],x+bw/2,by+24);
+  c.fillText(MMM[i],x+bw/2,by+24);
   if(v>0){c.fillStyle=th.ink;c.font=`700 16px ${FN}`;c.fillText(fmt(v,v<10?1:0),x+bw/2,by-h-8)}});
  c.textAlign='left';
 }

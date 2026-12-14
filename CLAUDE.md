@@ -17,13 +17,13 @@ A static, single-file web tool: a runner picks their Strava bulk-export ZIP (or 
 4. Parsers — `parseGPX`, `parseTCX` (regex based, fast on big files) and `parseFIT` (binary: record msg 20, session 18, sport 12; handles compressed timestamp headers and chained FIT files).
 5. `csvMeta` — reads `activities.csv`: activity type, name, date, distance (prefers the metres column), moving time (`secs`) and elapsed time (`el`). Running is decided by `RUN_RE` on the CSV type, else the file's sport.
 6. `load()` — merges CSV metadata with parsed files; runs without GPS (treadmill) count in totals but get no route tile. `raceGuess` auto-marks races from names (`RACE_RE`) or a Workout Type column.
-7. `draw()` — paints the poster on `#cv`, sized from `SIZES[size]`; vertical layout hangs from `T` (top, after the size's safe margin) and `B` (bottom). Sections top to bottom: title (`#title`, default "Running Recap") + year (Inter 800), first–latest run range, 4 stats (label above number), route grid with cell lines and race highlight, Race days list (date · name · moving time · km; 1 column ≤4 races, else 2 columns filled top-to-bottom; up to 16 races (two even columns of 8), `maxR` 8 on Square; more than 8 races switch to compact rows; overflow shows "+N more"), Monthly mileage bars with km labels and MMM months.
+7. `draw()` — paints the poster on `#cv`, sized from `SIZES[size]`; vertical layout hangs from `T` (top, after the size's safe margin) and `B` (bottom). Sections top to bottom: title (`#title`, default "Running Recap") + year (Inter 800), first–latest run range, 4 stats (label above number), route grid with cell lines and race highlight, Race days list (`7 Jan` date · name · moving time · km; 1 column ≤4 races, else 2 columns filled top-to-bottom; up to 16 races (two even columns of 8), `maxR` 8 on Square; more than 8 races switch to compact rows; overflow shows "+N more"), Monthly mileage bars with km labels and MMM months.
 8. Controls + `render()` — preview is an `<img>` from `canvas.toBlob` so phones can long-press save; the Save button downloads a PNG; the Copy button (shown when `ClipboardItem` exists) writes the PNG to the clipboard so it can be pasted into an IG Story as a sticker.
 
 ## Conventions
 
 - Distances in metres internally, shown in km. Times in seconds; race time uses moving time (`secs`) unless the user typed one.
-- Dates on the poster are `d/m` (`dm()`), local time.
+- Dates on the poster and in the race lists are day + short month, e.g. `7 Jan` (`dm()`, month names from `MMM`), local time. Not `d/m`: US readers took `7/1` for July 1. The race search box still accepts `17/10`.
 - Values from files (activity names) are escaped with `esc()` before going into HTML.
 - UI copy is English only (the Thai translation and language toggle from upstream were removed). All UI strings live in the `L.en` dictionary at the top of the script: static elements carry `data-i` (innerHTML), `data-ip` (placeholder) or `data-ia` (alt) keys; dynamic text uses `t(key, ...args)` with `{0}` placeholders, and errors are thrown as `E(key, ...args)`. `applyLang()` writes the strings into the page at startup.
 
