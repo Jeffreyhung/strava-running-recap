@@ -3,3 +3,5 @@ node_modules/
 .DS_Store
 tools/export_test.zip
 *.png
+!og.png
+!icon-*.png

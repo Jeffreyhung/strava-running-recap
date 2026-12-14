@@ -19,7 +19,7 @@ def fit(pts,t0):
     d+=bytes([1])+struct.pack('<IBII',ts0,1,len(pts)*10000,len(pts)*2000)
     h=struct.pack('<BBHI4sH',14,0x20,2100,len(d),b'.FIT',0)
     return h+d+b'\0\0'
-rows=['Activity ID,Activity Date,Activity Name,Activity Type,Activity Description,Elapsed Time,Distance,Max Heart Rate,Relative Effort,Commute,Activity Private Note,Activity Gear,Filename,Athlete Weight,Bike Weight,Elapsed Time,Moving Time,Distance,Max Speed']
+rows=['Activity ID,Activity Date,Activity Name,Activity Type,Activity Description,Elapsed Time,Distance,Max Heart Rate,Relative Effort,Commute,Activity Private Note,Activity Gear,Filename,Athlete Weight,Bike Weight,Elapsed Time,Moving Time,Distance,Max Speed,Average Speed,Elevation Gain']
 z=zipfile.ZipFile('tools/export_test.zip','w',zipfile.ZIP_DEFLATED)
 i=0
 for m in range(1,13):
@@ -29,10 +29,10 @@ for m in range(1,13):
     data=[gpx(pts,t0,'running'),tcx(pts,t0),fit(pts,t0)][kind]
     z.writestr(fn,gzip.compress(data))
     date=t0.strftime('%b %-d, %Y, %-I:%M:%S %p')
-    rows.append(f'{i},"{date}","{({10:"Garmin Run Asia Series 10K",30:"Amazing Thailand Marathon Bangkok 2026"}).get(i,"Morning Run, nice")}",Run,,2000,"5.10",,,false,,,{fn},,,2000,1800,5100.5,3')
+    rows.append(f'{i},"{date}","{({10:"Garmin Run Asia Series 10K",30:"Amazing Thailand Marathon Bangkok 2026"}).get(i,"Morning Run, nice")}",Run,,2000,"5.10",,,false,,,{fn},,,2000,1800,5100.5,3,2.8,42')
 # a ride and a treadmill
 z.writestr('activities/999.gpx.gz',gzip.compress(gpx(route(13.8,100.5),dt.datetime(2026,5,5),'cycling')))
-rows.append('999,"May 5, 2026, 1:00:00 AM",Ride,Ride,,3600,"30.0",,,false,,,activities/999.gpx.gz,,,3600,3500,30000,9')
-rows.append('1000,"Jun 9, 2026, 1:00:00 PM",Treadmill,Run,,1800,"6.0",,,false,,,,,,1800,1800,6000,3')
-rows.append('1001,"Jun 9, 2025, 1:00:00 PM",Old,Run,,1800,"6.0",,,false,,,,,,1800,1800,6000,3')
+rows.append('999,"May 5, 2026, 1:00:00 AM",Ride,Ride,,3600,"30.0",,,false,,,activities/999.gpx.gz,,,3600,3500,30000,9,8.5,120')
+rows.append('1000,"Jun 9, 2026, 1:00:00 PM",Treadmill,Run,,1800,"6.0",,,false,,,,,,1800,1800,6000,3,3.3,')
+rows.append('1001,"Jun 9, 2025, 1:00:00 PM",Old,Run,,1800,"6.0",,,false,,,,,,1800,1800,6000,3,3.3,')
 z.writestr('activities.csv','\n'.join(rows)); z.writestr('media/big.jpg',b'x'*1000); z.close()

@@ -14,7 +14,8 @@ PATH = 'index.html'
 CSP = ("default-src 'none'; script-src 'sha256-%s'; "
        "style-src 'unsafe-inline' https://fonts.googleapis.com; "
        "font-src https://fonts.gstatic.com; img-src 'self' blob: data:; "
-       "connect-src 'none'; base-uri 'none'; form-action 'none'")
+       "connect-src 'none'; worker-src 'self'; manifest-src 'self'; "
+       "base-uri 'none'; form-action 'none'")
 TAG = '<meta http-equiv="Content-Security-Policy" content="%s">\n'
 ANCHOR = '<meta charset="utf-8">\n'
 

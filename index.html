@@ -2,20 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q2F10a+OZrCmwJtZYHrUoV/2SNhUfp8uVoX06GOFGK8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8NsvbFEhe/Ig4nBWBmXgJ8Idk9RHm979ENKS/CwuWDk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Running Recap</title>
 <meta name="description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
-<link rel="canonical" href="https://jeffreyhung.github.io/strava-running-recap/">
+<link rel="canonical" href="https://strava.dante.tw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Running Recap">
 <meta property="og:title" content="Running Recap · Your year of running on one poster">
 <meta property="og:description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
-<meta property="og:url" content="https://jeffreyhung.github.io/strava-running-recap/">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://strava.dante.tw/">
+<meta property="og:image" content="https://strava.dante.tw/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two Running Recap posters: a grid of route shapes with yearly stats, race days and monthly mileage.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://strava.dante.tw/og.png">
 <meta name="twitter:title" content="Running Recap · Your year of running on one poster">
 <meta name="twitter:description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
 <meta name="claude:search" content="A tool that turns a Strava data export into a year-in-running poster. The viewer picks the export ZIP or activity files (GPX, TCX, FIT), chooses a year, theme and name, marks and renames race days, and gets a poster with every run's route shape in a ruled grid, the date range, yearly totals, highlighted races and monthly bars, saved as a PNG. Files are read in the browser only. Similar to a Strava year in sport or a running heatmap poster.">
+<meta name="theme-color" content="#c8432f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Inter:wght@300;400;700;800&display=swap">
 <style>
@@ -77,6 +86,9 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 #themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #themes button[data-k=clear]{grid-column:span 2}
 #inks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#units,#stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#units button,#stats button{justify-content:center;padding:0 8px;font-size:15px;line-height:1.2}
+.panel>.grid2+.grid2{margin-top:16px}
 #inks button{line-height:1.2;font-size:15px}
 #inks button{justify-content:center;padding:0 8px}
 .new{font-size:11px;font-weight:800;background:var(--red);color:#fff;border-radius:10px;padding:2px 7px;margin-left:2px}
@@ -130,7 +142,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 </label>
 <p id="status" aria-live="polite"></p>
 <div class="bar" id="bar" hidden><i></i></div>
-<p class="note" data-i="note">Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).</p>
+<p class="note" data-i="note">Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run). Works offline after your first visit.</p>
 </section>
 
 <section class="panel" id="s-opts">
@@ -139,7 +151,11 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <fieldset><legend data-i="lTitle">Poster title</legend><input type="text" id="title" maxlength="32" value="Running Recap"></fieldset>
 <fieldset><legend data-i="lName">Name on poster</legend><input type="text" id="name" maxlength="28" placeholder="Your name" data-ip="phName"></fieldset>
 </div>
-<fieldset><legend data-i="lYear">Year</legend><select id="year" style="max-width:180px"><option>2026</option></select></fieldset>
+<div class="grid2">
+<fieldset><legend data-i="lYear">Year</legend><select id="year"></select></fieldset>
+<fieldset><legend data-i="lUnits">Units</legend><div class="chips" id="units"><button type="button" data-u="km" data-i="uKm">Kilometres</button><button type="button" data-u="mi" data-i="uMi">Miles</button></div></fieldset>
+</div>
+<fieldset><legend data-i="lStats">Stats on poster <span style="font-weight:400;color:var(--mut)">· pick up to 4</span></legend><div class="chips" id="stats"></div></fieldset>
 <fieldset><legend>Theme</legend><div class="chips" id="themes"></div><p class="hint" style="margin:8px 0 0" data-i="themeHint">Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.</p></fieldset>
 <fieldset id="inkbox" hidden><legend data-i="lInk">Text colour <span style="font-weight:400;color:var(--mut)">· dark photo: white, bright: black, mixed: orange</span></legend><div class="chips" id="inks"><button type="button" data-ink="light"><i style="background:#fff"></i><span data-i="inkLight">White</span></button><button type="button" data-ink="dark"><i style="background:#111"></i><span data-i="inkDark">Black</span></button><button type="button" data-ink="orange"><i style="background:#fc4c02"></i><span data-i="inkOrange">Orange</span></button></div></fieldset>
 <fieldset><legend data-i="lSize">Size</legend><div class="chips" id="sizes"></div></fieldset>
@@ -185,7 +201,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <script>
 {
 const $=s=>document.querySelector(s);
-const L={"en": {"fork": "Forked from <a href=\"https://github.com/xraaan123/running-recap\">xraaan123/running-recap</a>", "sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open <a href=\"https://www.strava.com\">strava.com</a> in a <b>web browser</b> (Chrome, Safari) and log in. <b>The Strava app can’t do this</b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to <b>Settings</b> and <b>My Account</b>.", "h3": "Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.", "h4": "Under Download Request, click <b>Request Your Archive</b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.", "h6": "Come back here, click <b>Choose your Strava ZIP</b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run).", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange"}};
+const L={"en": {"fork": "Forked from <a href=\"https://github.com/xraaan123/running-recap\">xraaan123/running-recap</a>", "sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open <a href=\"https://www.strava.com\">strava.com</a> in a <b>web browser</b> (Chrome, Safari) and log in. <b>The Strava app can’t do this</b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to <b>Settings</b> and <b>My Account</b>.", "h3": "Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.", "h4": "Under Download Request, click <b>Request Your Archive</b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.", "h6": "Come back here, click <b>Choose your Strava ZIP</b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run). Works offline after your first visit.", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lUnits": "Units", "uKm": "Kilometres", "uMi": "Miles", "lStats": "Stats on poster \u003cspan style=\"font-weight:400;color:var(--mut)\">· pick up to 4\u003c/span>", "s_dist": "Total distance", "s_runs": "Runs", "s_time": "Running time", "s_long": "Longest run", "s_pace": "Average pace", "s_days": "Active days", "s_avg": "Average run", "s_elev": "Elevation gain", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange"}};
 const t=(k,...a)=>(L.en[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const E=(k,...a)=>Object.assign(new Error(k),{k,a});
 let W=1080,H=1350;const SIZES={post:{label:'Post 4:5',w:1080,h:1350,t:0,b:0},story:{label:'Story 9:16',w:1080,h:1920,t:60,b:70},square:{label:'Square 1:1',w:1080,h:1080,t:0,b:0,maxR:8}};let size='post';
@@ -212,6 +228,13 @@ const rtime=r=>times[String(+r.date)]||fmtT(r.secs);
 const rname=r=>names[String(+r.date)]||r.name||'';
 const isRace=r=>{const k=String(+r.date);return k in marks?marks[k]:r.auto};
 const data=()=>runs||sampleRuns||(sampleRuns=sample());
+/* the year a recap is most likely about: last year until the end of February, else this year */
+const SY=(n=>n.getFullYear()-(n.getMonth()<2?1:0))(new Date());
+let units='km';try{units=localStorage.getItem('poster-units')||(/^en-US/i.test(navigator.language)?'mi':'km')}catch(e){}
+if(units!=='mi')units='km';
+const UM=()=>units==='mi'?1609.344:1000;
+const STATS=['dist','runs','time','long','pace','days','avg','elev'];
+let stats=['dist','runs','time','long'];try{const a=JSON.parse(localStorage.getItem('poster-stats')),f=Array.isArray(a)?[...new Set(a)].filter(k=>STATS.includes(k)).slice(0,4):[];if(f.length)stats=f}catch(e){}
 
 /* ---------- zip ---------- */
 const bytes=async(b,s,e)=>new Uint8Array(await b.slice(s,e).arrayBuffer());
@@ -255,35 +278,39 @@ async function zipRead(f,en){
 
 /* ---------- activity parsers ---------- */
 const span=(a,b)=>a&&b?(Date.parse(b)-Date.parse(a))/1000:null;
+/* climb in metres from raw altitudes; a rise counts once it is 3 m above the last low point, which drops GPS jitter */
+function gain(a){let g=0,b=null;for(const x of a){if(!isFinite(x))continue;if(b===null||x<b)b=x;else if(x>=b+3){g+=x-b;b=x}}return b===null?null:g}
 function parseGPX(t){
- const pts=[];let t0=null,t1=null,m;
+ const pts=[],al=[];let t0=null,t1=null,m;
  const re=/<trkpt\b([^>]*?)(?:\/>|>([\s\S]*?)<\/trkpt>)/g;
  while((m=re.exec(t))){
   const la=/lat=["']([^"']+)/.exec(m[1]),lo=/lon=["']([^"']+)/.exec(m[1]);
   if(la&&lo)pts.push([+la[1],+lo[1]]);
   const tm=m[2]&&/<time>([^<]+)<\/time>/.exec(m[2]);
   if(tm){if(!t0)t0=tm[1];t1=tm[1]}
+  const el=m[2]&&/<ele>([^<]+)<\/ele>/.exec(m[2]);if(el)al.push(+el[1]);
  }
  const ty=/<type>([^<]*)<\/type>/.exec(t),mt=/<time>([^<]+)<\/time>/.exec(t),s=t0||(mt&&mt[1]);
  const nm=/<trk>\s*<name>([^<]*)<\/name>/.exec(t);
- return{pts,start:s?new Date(s):null,secs:span(t0,t1),dist:null,sport:ty?ty[1]:null,
+ return{pts,start:s?new Date(s):null,secs:span(t0,t1),dist:null,up:gain(al),sport:ty?ty[1]:null,
   name:nm?nm[1].replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'"):''};
 }
 function parseTCX(t){
- const pts=[];let t0=null,t1=null,d=null,m;
+ const pts=[],al=[];let t0=null,t1=null,d=null,m;
  const re=/<Trackpoint>([\s\S]*?)<\/Trackpoint>/g;
  while((m=re.exec(t))){
   const b=m[1],la=/<LatitudeDegrees>([^<]+)/.exec(b),lo=/<LongitudeDegrees>([^<]+)/.exec(b);
   if(la&&lo)pts.push([+la[1],+lo[1]]);
   const tm=/<Time>([^<]+)/.exec(b);if(tm){if(!t0)t0=tm[1];t1=tm[1]}
   const dm=/<DistanceMeters>([^<]+)/.exec(b);if(dm)d=+dm[1];
+  const el=/<AltitudeMeters>([^<]+)/.exec(b);if(el)al.push(+el[1]);
  }
  const sp=/<Activity\s+Sport="([^"]*)"/.exec(t),id=/<Id>([^<]+)/.exec(t),s=t0||(id&&id[1]);
- return{pts,start:s?new Date(s):null,secs:span(t0,t1),dist:d,sport:sp?sp[1]:null};
+ return{pts,start:s?new Date(s):null,secs:span(t0,t1),dist:d,up:gain(al),sport:sp?sp[1]:null};
 }
 function parseFIT(u){
  const dv=new DataView(u.buffer,u.byteOffset,u.byteLength),pts=[];
- let start=null,dist=null,secs=null,el=null,sport=null,first=null,last=null,lastD=null,pos=0;
+ let start=null,dist=null,secs=null,el=null,up=null,sport=null,first=null,last=null,lastD=null,pos=0;
  const ok=x=>x!==undefined&&x!==0xFFFFFFFF;
  while(pos+12<=u.length){
   const hs=u[pos];if(hs<12)break;
@@ -316,12 +343,13 @@ function parseFIT(u){
     if(ok(v[9]))dist=(dist||0)+v[9]/100;
     const tt=ok(v[8])?v[8]:v[7];if(ok(tt))secs=(secs||0)+tt/1000;if(ok(v[7]))el=(el||0)+v[7]/1000;
     if(ok(v[2])&&start===null)start=v[2];
+    if(v[22]!==undefined&&v[22]!==0xFFFF)up=(up||0)+v[22];
    }else if(d.g===12&&sport===null&&v[0]!==undefined&&v[0]!==255)sport=v[0];
   }
   pos=end+2;
  }
  if(start===null)start=first;
- return{pts,start:start!==null?new Date((start+FIT_EPOCH)*1000):null,dist:dist??lastD,
+ return{pts,start:start!==null?new Date((start+FIT_EPOCH)*1000):null,dist:dist??lastD,up,
   secs:secs??(first!==null?last-first:null),el:el??(first!==null?last-first:null),sport:sport===null?null:sport===1?'running':'sport '+sport};
 }
 
@@ -350,12 +378,12 @@ function csvMeta(text){
  if(iF<0)iF=Hd.findIndex((_,j)=>rows.slice(1,40).some(r=>/^activities\//.test(r[j]||'')));
  const iT=ix('Activity Type',3),iD=ix('Activity Date',1),iN=ix('Activity Name',2);
  const iKm=Hd.indexOf('Distance'),iM=Hd.lastIndexOf('Distance')!==iKm?Hd.lastIndexOf('Distance'):-1;
- const iMv=Hd.indexOf('Moving Time'),iEl=Hd.indexOf('Elapsed Time'),iW=Hd.findIndex(h=>/workout ?type/i.test(h));
+ const iMv=Hd.indexOf('Moving Time'),iEl=Hd.indexOf('Elapsed Time'),iW=Hd.findIndex(h=>/workout ?type/i.test(h)),iUp=Hd.indexOf('Elevation Gain');
  const num=s=>{const x=parseFloat(String(s??'').replace(/,/g,''));return isFinite(x)&&x>0?x:null};
  return rows.slice(1).filter(r=>r.length>3).map(r=>{
   let dist=iM>=0?num(r[iM]):null;if(!dist&&iKm>=0){const k=num(r[iKm]);if(k)dist=k*1000}
   return{file:iF>=0?(r[iF]||'').trim().split('/').pop():'',type:r[iT]||'',name:r[iN]||'',
-   date:stravaDate(r[iD]),dist,wt:iW>=0?r[iW]||'':'',secs:(iMv>=0?num(r[iMv]):null)??(iEl>=0?num(r[iEl]):null),el:iEl>=0?num(r[iEl]):null};
+   date:stravaDate(r[iD]),dist,wt:iW>=0?r[iW]||'':'',secs:(iMv>=0?num(r[iMv]):null)??(iEl>=0?num(r[iEl]):null),el:iEl>=0?num(r[iEl]):null,up:iUp>=0?num(r[iUp]):null};
  });
 }
 
@@ -407,16 +435,16 @@ async function load(files){
     used.add(j.key);
     const date=r.start||m?.date;if(!date)continue;
     const name=m?.name||r.name||'';
-    out.push({date,name,auto:raceGuess(name,m?.wt),dist:m?.dist||r.dist||hav(r.pts),secs:m?.secs??r.secs??0,el:m?.el??r.el??r.secs??null,shape:shape(r.pts)});
+    out.push({date,name,auto:raceGuess(name,m?.wt),dist:m?.dist||r.dist||hav(r.pts),secs:m?.secs??r.secs??0,el:m?.el??r.el??r.secs??null,up:m?.up??r.up??null,shape:shape(r.pts)});
    }catch(e){bad++}
   }
-  for(const m of meta)if(RUN_RE.test(m.type)&&!used.has(m.file)&&m.date)out.push({date:m.date,name:m.name,auto:raceGuess(m.name,m.wt),dist:m.dist||0,secs:m.secs||0,el:m.el,shape:null});
+  for(const m of meta)if(RUN_RE.test(m.type)&&!used.has(m.file)&&m.date)out.push({date:m.date,name:m.name,auto:raceGuess(m.name,m.wt),dist:m.dist||0,secs:m.secs||0,el:m.el,up:m.up,shape:null});
   prog(null);
   if(!out.length)throw E('noRuns');
   runs=out.sort((a,b)=>a.date-b.date);
   const ys=[...new Set(runs.map(r=>r.date.getFullYear()))].sort((a,b)=>b-a),cur=+$('#year').value;
   $('#year').innerHTML=ys.map(y=>`<option>${y}</option>`).join('');
-  $('#year').value=ys.includes(cur)?cur:ys.includes(2026)?2026:ys[0];
+  $('#year').value=ys.includes(cur)?cur:ys[0];
   {const n=runs.length,b=bad;status(()=>t('found',n)+(b?t('bad',b):''))}
   $('#cap').hidden=true;$('#howto').open=false;list();render();
  }catch(e){prog(null);status(()=>e.k?t(e.k,...(e.a||[])):(e.message||t('readFail')),true)}
@@ -429,10 +457,10 @@ function sample(){
   const amp=[0,0,0,0].map(()=>rnd()*.32),ph=amp.map(()=>rnd()*6.3),sq=.55+rnd()*.45,xy=[],ob=rnd()<.22;
   for(let j=0;j<=140;j++){const t=j/140*Math.PI*2;let r=1;amp.forEach((a,q)=>r+=a*Math.sin((q+2)*t+ph[q]));
    xy.push(ob?[Math.sin(t/2)*.9+Math.sin(t*1.5+ph[0])*.08,Math.sin(t/2)*.4*sq+(j>70?.04:0)]:[Math.cos(t)*r,Math.sin(t)*r*sq])}
-  const d=new Date(2026,0,1+Math.floor(i*3.6+rnd()*2),6);
+  const d=new Date(SY,0,1+Math.floor(i*3.6+rnd()*2),6);
   const big=i%13===0;o.push({date:d,name:big?'Sample race '+(i/13+1):'Easy run',auto:big&&i%26===0,dist:(3+rnd()*9+(big?12:0))*1000,secs:0,shape:norm(xy)});
  }
- o.forEach(r=>r.el=r.secs=r.dist/1000*(r.auto?300:360));return o;
+ o.forEach(r=>{r.el=r.secs=r.dist/1000*(r.auto?300:360);r.up=Math.round(r.dist/110)});return o;
 }
 
 /* ---------- poster ---------- */
@@ -441,7 +469,9 @@ function draw(list,year,name,th){
  const S=SIZES[size],LT=THEMES[theme].lt||300;W=S.w;H=S.h;const cv=$('#cv');if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H;
  const c=cv.getContext('2d'),P=64,T=P+S.t,B=H-P-S.b,F='Inter,sans-serif',FN=F;
  c.shadowColor='transparent';c.shadowBlur=0;if(th.clear){c.clearRect(0,0,W,H)}else{c.fillStyle=th.bg;c.fillRect(0,0,W,H)}c.textBaseline='alphabetic';c.textAlign='left';
- const km=list.reduce((s,r)=>s+r.dist,0)/1000,hrs=list.reduce((s,r)=>s+r.secs,0)/3600;
+ const um=UM(),u=units,km=list.reduce((s,r)=>s+r.dist,0)/um,hrs=list.reduce((s,r)=>s+r.secs,0)/3600;
+ const timed=list.filter(r=>r.secs>0&&r.dist>0),pace=timed.reduce((s,r)=>s+r.secs,0)/(timed.reduce((s,r)=>s+r.dist,0)/um||1);
+ const climb=list.reduce((s,r)=>s+(r.up||0),0)*(u==='mi'?3.28084:1);
  const longest=list.reduce((a,r)=>!a||r.dist>a.dist?r:a,null),races=list.filter(isRace);
  const rule=()=>{};
  c.fillStyle=th.mut;c.font=`${LT} 22px ${F}`;c.fillText($('#title').value.trim()||'Running Recap',P,T+22);
@@ -450,8 +480,10 @@ function draw(list,year,name,th){
  if(list.length){c.textAlign='right';c.fillStyle=th.mut;c.font=`${LT} 19px ${F}`;c.fillText('First – latest run',W-P,T+92);
   c.fillStyle=th.ink;c.font=`700 34px ${FN}`;c.fillText(dm(list[0].date)+' – '+dm(list[list.length-1].date),W-P,T+132);c.textAlign='left'}
  rule(T+158);
- const st=[[fmt(km,km<100?1:0),'Total distance (km)'],[fmt(list.length,0),'Total run activities'],[fmt(hrs,hrs<10?1:0),'Running time (hours)'],[longest?fmt(longest.dist/1000,1):'0','Longest distance (km)']];
- const cw=(W-2*P)/4;
+ const SV={dist:[fmt(km,km<100?1:0),`Total distance (${u})`],runs:[fmt(list.length,0),'Total run activities'],time:[fmt(hrs,hrs<10?1:0),'Running time (hours)'],long:[longest?fmt(longest.dist/um,1):'0',`Longest distance (${u})`],
+  pace:[timed.length?fmtT(pace):'–',`Average pace (min/${u})`],days:[fmt(new Set(list.map(r=>r.date.toDateString())).size,0),'Active days'],avg:[list.length?fmt(km/list.length,1):'0',`Average distance (${u})`],elev:[fmt(climb,0),`Elevation gain (${u==='mi'?'ft':'m'})`]};
+ const st=STATS.filter(k=>stats.includes(k)).map(k=>SV[k]);
+ const cw=(W-2*P)/st.length;
  st.forEach(([v,l],i)=>{const x=P+i*cw;c.fillStyle=th.ink;c.font=`700 40px ${FN}`;c.fillText(v,x,T+238);
   c.fillStyle=th.mut;c.font=`${LT} 18px ${F}`;c.fillText(l,x,T+190)});
  rule(T+264);
@@ -485,14 +517,14 @@ function draw(list,year,name,th){
   items.forEach((r,i)=>{const x=P+Math.floor(i/rowsN)*cw2,y=sTop+46+(i%rowsN)*rh;
    if(!r){c.fillStyle=th.mut;c.font=`${LT} ${fz}px ${F}`;c.fillText('+'+(races.length-(M-1))+' more',x,y);return}
    c.fillStyle=th.rd||th.acc;c.font=`700 ${fz}px ${FN}`;c.fillText(dm(r.date),x,y);
-   const km=fmt(r.dist/1000,1)+' km';c.font=`700 ${fz-1}px ${FN}`;c.textAlign='right';c.fillStyle=th.mut;c.fillText(km,x+cw2-gap,y);
+   const km=fmt(r.dist/um,1)+' '+u;c.font=`700 ${fz-1}px ${FN}`;c.textAlign='right';c.fillStyle=th.mut;c.fillText(km,x+cw2-gap,y);
    const tm=rtime(r);c.fillStyle=th.ink;c.font=`700 ${fz}px ${FN}`;if(tm)c.fillText(tm,x+cw2-gap-to,y);
    const tw=Math.max(80,tm?c.measureText(tm).width:0);c.textAlign='left';
    let n=rname(r)||'Race',mw=cw2-gap-to-tw-dw-20,fs=fz;
    do{c.font=`${LT} ${fs}px ${F}`}while(c.measureText(n).width>mw&&--fs>12);
    if(c.measureText(n).width>mw){while(n.length>1&&c.measureText(n+'…').width>mw)n=n.slice(0,-1);n+='…'}c.fillText(n,x+dw,y)});}
- rule(B-136);c.fillStyle=th.mut;c.font=`${LT} 17px ${F}`;c.fillText('Monthly mileage (km)',P,B-108);
- const mk=Array(12).fill(0);list.forEach(r=>mk[r.date.getMonth()]+=r.dist/1000);
+ rule(B-136);c.fillStyle=th.mut;c.font=`${LT} 17px ${F}`;c.fillText(`Monthly mileage (${u})`,P,B-108);
+ const mk=Array(12).fill(0);list.forEach(r=>mk[r.date.getMonth()]+=r.dist/um);
  const mx=Math.max(...mk,1),by=B-26,bh=46,bw=(W-2*P)/12;c.textAlign='center';
  mk.forEach((v,i)=>{const h=Math.max(v?3:1,v/mx*bh),x=P+i*bw;c.fillStyle=v?th.bar:th.mut;c.globalAlpha=v?1:.4;
   c.fillRect(x+14,by-h,bw-28,h);c.globalAlpha=1;c.fillStyle=th.mut;c.font=`${LT} 17px ${F}`;
@@ -520,7 +552,7 @@ function hay(r){const d=r.date,D=d.getDate(),M=d.getMonth(),Y=d.getFullYear(),p=
 function list(){nameList();
  const y=+$('#year').value,q=$('#rq').value.trim().toLowerCase(),all=data();
  const rows=all.map((r,i)=>[r,i]).filter(([r])=>r.date.getFullYear()===y&&(!q||(/^\d{1,2}\/\d{1,2}(\/\d{4})?$/.test(q)?('| '+hay(r)+' |').includes('| '+q+' |'):hay(r).includes(q))));
- $('#rl').innerHTML=rows.length?rows.map(([r,i])=>`<button type="button" data-i="${i}" aria-pressed="${isRace(r)}"><span>${dm(r.date)}</span><span>${esc(rname(r)||'Run')}</span><span>${fmt(r.dist/1000,1)} km</span></button>`).join(''):`<p>${t('empty')}</p>`;
+ $('#rl').innerHTML=rows.length?rows.map(([r,i])=>`<button type="button" data-i="${i}" aria-pressed="${isRace(r)}"><span>${dm(r.date)}</span><span>${esc(rname(r)||'Run')}</span><span>${fmt(r.dist/UM(),1)} ${units}</span></button>`).join(''):`<p>${t('empty')}</p>`;
 }
 $('#rl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=data()[+b.dataset.i],v=!isRace(r);
  marks[String(+r.date)]=v;saveMarks();b.setAttribute('aria-pressed',v);nameList();render()});
@@ -547,7 +579,17 @@ $('#inks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  for(const x of $('#inks').children)x.setAttribute('aria-pressed',x===b);render()});
 $('#themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.k;
  for(const x of $('#themes').children)x.setAttribute('aria-pressed',x===b);render()});
+$('#year').innerHTML=`<option>${SY}</option>`;
 $('#year').addEventListener('change',()=>{list();render()});
+const setU=()=>{for(const x of $('#units').children)x.setAttribute('aria-pressed',x.dataset.u===units)};setU();
+$('#units').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;units=b.dataset.u;try{localStorage.setItem('poster-units',units)}catch(x){}
+ setU();list();render()});
+$('#stats').innerHTML=STATS.map(k=>`<button type="button" data-s="${k}">${t('s_'+k)}</button>`).join('');
+const setS=()=>{for(const x of $('#stats').children)x.setAttribute('aria-pressed',stats.includes(x.dataset.s))};setS();
+/* up to 4 stats: a fifth pick drops the oldest one; the poster always shows them in STATS order */
+$('#stats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.s,i=stats.indexOf(k);
+ if(i>=0){if(stats.length>1)stats.splice(i,1)}else{stats.push(k);if(stats.length>4)stats.shift()}
+ try{localStorage.setItem('poster-stats',JSON.stringify(stats))}catch(x){}setS();render()});
 let nt;$('#name').addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(render,200)});
 $('#title').addEventListener('input',()=>{clearTimeout(nt);nt=setTimeout(render,200)});
 $('#file').addEventListener('change',e=>{if(e.target.files.length)load([...e.target.files]);e.target.value=''});
@@ -573,6 +615,7 @@ function applyLang(){
 downloads={save:async({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return{status:'saved'}}};
 $('#dl').hidden=false;
 applyLang();render();
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>

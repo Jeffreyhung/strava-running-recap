@@ -1,6 +1,6 @@
 # Running Recap
 
-Turn your Strava export into a year-in-running poster: every run's route shape, total distance, run count, running time, longest run, race days with finish times, and monthly mileage. Files are read in the browser only.
+Turn your Strava export into a year-in-running poster: every run's route shape, your pick of stats (distance, runs, time, longest run, pace, active days, average run, elevation) in km or miles, race days with finish times, and monthly mileage. Files are read in the browser only.
 
 ## Use
 
@@ -14,8 +14,12 @@ Static site, no build. Open `index.html` in a browser, or run `npx serve .`.
 
 After editing the script in `index.html`, run `python3 tools/update_csp_hash.py` to refresh the hash in the Content-Security-Policy tag; the page will not run without it.
 
+Rebuild the share image and app icons (needs Playwright): `node tools/make_images.mjs` → `og.png`, `icon-192.png`, `icon-512.png`.
+
+Offline support comes from `sw.js` and `manifest.webmanifest`; it only runs over http(s), not from `file://`.
+
 Make test data: `python3 tools/make_test_export.py` → `tools/export_test.zip`.
 
 ## Deploy (GitHub Pages)
 
-Repo Settings → Pages → Source "Deploy from a branch" → `main`, folder `/ (root)`. The site is served at https://jeffreyhung.github.io/strava-running-recap/. `.nojekyll` makes Pages serve the files as they are.
+Repo Settings → Pages → Source "Deploy from a branch" → `main`, folder `/ (root)`. The site is served at https://strava.dante.tw/ (custom domain from `CNAME`). `.nojekyll` makes Pages serve the files as they are.
