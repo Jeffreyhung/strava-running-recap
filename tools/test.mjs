@@ -13,6 +13,7 @@ import { pathToFileURL } from 'node:url';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import os from 'node:os';
+import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 
 const require = createRequire(import.meta.url); // honours NODE_PATH
@@ -104,6 +105,57 @@ await test('Health export with a tag that never closes stays bounded', async pag
   eq(r.err, true, 'is an error');
   eq(await page.evaluate(() => performance.memory ? performance.memory.usedJSHeapSize < 200 << 20 : true), true, 'heap under 200 MB');
 });
+
+/* ---- files built to hang or crash the page ---- */
+const GPX = (name, body) => `<?xml version="1.0"?><gpx><trk><name>${name}</name><type>running</type><trkseg>${body}</trkseg></trk></gpx>`;
+const PT = i => `<trkpt lat="${37 + i * 1e-4}" lon="-122"><ele>5</ele><time>2026-03-0${1 + (i >> 4)}T20:00:${10 + i}Z</time></trkpt>`;
+const good = path.join(tmp, 'good.gpx');
+writeFileSync(good, GPX('Good run', Array.from({ length: 20 }, (_, i) => PT(i)).join('')));
+
+await test('gzip that unpacks to 1 GB is refused, the other file still loads', async page => {
+  const bomb = path.join(tmp, 'bomb.gpx.gz');
+  writeFileSync(bomb, gzipSync(Buffer.alloc(1 << 30), { level: 9 }));
+  const r = await loadFiles(page, [bomb, good]);
+  eq(r.status, 'Found 1 runs (1 files unreadable)', 'status');
+});
+
+await test('track points that never close do not hang the parsers', async page => {
+  const g = path.join(tmp, 'open.gpx'), x = path.join(tmp, 'open.tcx');
+  writeFileSync(g, GPX('Open', '<trkpt lat="1" lon="1">'.repeat(1500000)));
+  writeFileSync(x, '<TrainingCenterDatabase><Activity Sport="Running">' + '<Trackpoint>'.repeat(3000000));
+  const t0 = Date.now(), r = await loadFiles(page, [g, x, good]);
+  eq(r.status.startsWith('Found '), true, 'finished: ' + r.status);
+  eq(Date.now() - t0 < 20000, true, 'under 20 s');
+});
+
+await test('a huge activity name is cut and escaped', async page => {
+  const f = path.join(tmp, 'name.gpx');
+  writeFileSync(f, GPX('&lt;img src=x onerror=alert(1)&gt;' + 'W'.repeat(3000000), PT(1) + PT(2)));
+  const r = await loadFiles(page, f);
+  eq(r.status, 'Found 1 runs', 'status');
+  await page.click('#rl button'); await page.waitForTimeout(600); // mark it as a race so the poster draws the name
+  eq(await page.$eval('#rl button span:nth-child(2)', e => [e.textContent.length, e.children.length, e.textContent.slice(0, 5)]), [200, 0, '<img '], 'name in the list');
+});
+
+await test('dates that are not dates are skipped', async page => {
+  const f = path.join(tmp, 'nodate.gpx');
+  writeFileSync(f, GPX('No date', PT(1).replace(/<time>[^<]*/, '<time>yesterday') + PT(2).replace(/<time>[^<]*/, '<time>later')));
+  const r = await loadFiles(page, [f, good]);
+  eq(r.status, 'Found 1 runs', 'status'); eq(r.years, '2026', 'years');
+});
+
+{ // saved edits that are not what the page wrote
+  const o = await open();
+  try {
+    await o.page.evaluate(() => { localStorage.setItem('poster-races', 'null'); localStorage.setItem('poster-race-names', '[1]');
+      localStorage.setItem('poster-race-times', '"x"'); localStorage.setItem('poster-stats', '{"a":1}'); localStorage.setItem('poster-ink', '__proto__'); localStorage.setItem('poster-units', 'constructor'); });
+    await o.page.reload(); await o.page.waitForFunction(() => document.querySelector('#out').src);
+    const r = await loadFiles(o.page, 'tools/health_test.zip');
+    eq(r.status, 'Found 8 runs', 'status'); if (o.bad.length) throw new Error(o.bad.join('; '));
+    console.log('ok   damaged saved settings are ignored');
+  } catch (e) { failed++; console.log('FAIL damaged saved settings are ignored\n     ' + e.message); }
+  await o.ctx.close();
+}
 
 rmSync(tmp, { recursive: true, force: true });
 await browser.close();
