@@ -2,15 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8NsvbFEhe/Ig4nBWBmXgJ8Idk9RHm979ENKS/CwuWDk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qxlGOIgnLKL8ibKfU7mbwzmV02gEtn/KRjRHyK8hwCI='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob: data:; connect-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Running Recap</title>
-<meta name="description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
+<meta name="description" content="Turn your Strava or Apple Health export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
 <link rel="canonical" href="https://strava.dante.tw/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Running Recap">
 <meta property="og:title" content="Running Recap · Your year of running on one poster">
-<meta property="og:description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
+<meta property="og:description" content="Turn your Strava or Apple Health export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
 <meta property="og:url" content="https://strava.dante.tw/">
 <meta property="og:image" content="https://strava.dante.tw/og.png">
 <meta property="og:image:width" content="1200">
@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://strava.dante.tw/og.png">
 <meta name="twitter:title" content="Running Recap · Your year of running on one poster">
-<meta name="twitter:description" content="Turn your Strava export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
+<meta name="twitter:description" content="Turn your Strava or Apple Health export into a poster of every run you did this year. Free, works in your browser, nothing is uploaded. Post, Story and Square sizes.">
 <meta name="claude:search" content="A tool that turns a Strava data export into a year-in-running poster. The viewer picks the export ZIP or activity files (GPX, TCX, FIT), chooses a year, theme and name, marks and renames race days, and gets a poster with every run's route shape in a ruled grid, the date range, yearly totals, highlighted races and monthly bars, saved as a PNG. Files are read in the browser only. Similar to a Strava year in sport or a running heatmap poster.">
 <meta name="theme-color" content="#c8432f">
 <link rel="manifest" href="manifest.webmanifest">
@@ -47,7 +47,7 @@ header p{margin:0;opacity:.92;flex:1 1 300px;text-wrap:balance}
 </style>
 <header><div>
 <h1>Running Recap</h1>
-<p data-i="sub">Turn your Strava export into a poster of every route you ran this year.</p>
+<p data-i="sub">Turn your Strava or Apple Health export into a poster of every route you ran this year.</p>
 </div></header>
 
 <style>
@@ -122,7 +122,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 </style>
 <main>
 <section class="panel" id="s-data">
-<h2><i>1</i><span data-i="s1">Your Strava file</span></h2>
+<h2><i>1</i><span data-i="s1">Your Strava or Apple Health file</span></h2>
 <details class="how" id="howto" open>
 <summary data-i="how">No file yet? Get it from Strava</summary>
 <ol>
@@ -131,13 +131,23 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <li><span data-i="h3">Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.</span></li>
 <li><span data-i="h4">Under Download Request, click <b>Request Your Archive</b>. <span class="warn">Don’t click Request Account Deletion, that deletes your account.</span></span></li>
 <li><span data-i="h5">Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.</span></li>
-<li><span data-i="h6">Come back here, click <b>Choose your Strava ZIP</b> below and pick that file. No need to unzip it.</span></li>
+<li><span data-i="h6">Come back here, click <b>Choose your export ZIP</b> below and pick that file. No need to unzip it.</span></li>
 </ol>
 <p data-i="howp">Can’t find the email? Check Spam or Promotions.</p>
 </details>
+<details class="how" id="howap">
+<summary data-i="howA">Using Apple Health (Apple Watch) instead?</summary>
+<ol>
+<li><span data-i="a1">On your iPhone, open the <b>Health</b> app and tap your profile picture (top right).</span></li>
+<li><span data-i="a2">Scroll down and tap <b>Export All Health Data</b>, then <b>Export</b>. This can take a few minutes.</span></li>
+<li><span data-i="a3">Save <b>export.zip</b> to Files (or AirDrop it to your computer).</span></li>
+<li><span data-i="a4">Come back here, click <b>Choose your export ZIP</b> below and pick that file. No need to unzip it.</span></li>
+</ol>
+<p data-i="howAp">Only the workouts and their routes are read; the rest of your health data is skipped. A large export can take a minute to scan.</p>
+</details>
 <label class="drop" id="drop">
-<b data-i="dropb">Choose your Strava ZIP</b>
-<span data-i="drops">Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).</span>
+<b data-i="dropb">Choose your export ZIP</b>
+<span data-i="drops">Click to choose, or drag the file here. Strava or Apple Health ZIP, no need to unzip (.gpx .tcx .fit .gz and Apple’s export.xml work too).</span>
 <input id="file" type="file" multiple>
 </label>
 <p id="status" aria-live="polite"></p>
@@ -168,7 +178,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <input type="text" id="rq" placeholder="Search name or date, e.g. 17/10, Oct, 2026-10-17" data-ip="phSearch">
 <div class="rl" id="rl"></div></fieldset>
 <fieldset id="rnbox" hidden><legend data-i="lRn">Race names and finish times</legend>
-<p class="hint" data-i="rnHint">Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).</p>
+<p class="hint" data-i="rnHint">Edit names and finish times. Leave blank to use the export’s (finish time is moving time).</p>
 <div class="rn" id="rn"></div></fieldset>
 </section>
 
@@ -201,7 +211,7 @@ select,input[type=text]{width:100%;height:44px;border:1px solid var(--line);bord
 <script>
 {
 const $=s=>document.querySelector(s);
-const L={"en": {"fork": "Forked from <a href=\"https://github.com/xraaan123/running-recap\">xraaan123/running-recap</a>", "sub": "Turn your Strava export into a poster of every route you ran this year.", "s1": "Your Strava file", "how": "No file yet? Get it from Strava", "h1": "Open <a href=\"https://www.strava.com\">strava.com</a> in a <b>web browser</b> (Chrome, Safari) and log in. <b>The Strava app can’t do this</b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to <b>Settings</b> and <b>My Account</b>.", "h3": "Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.", "h4": "Under Download Request, click <b>Request Your Archive</b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.", "h6": "Come back here, click <b>Choose your Strava ZIP</b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your Strava ZIP", "drops": "Click to choose, or drag the file here. No need to unzip (.gpx .tcx .fit .gz work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run). Works offline after your first visit.", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lUnits": "Units", "uKm": "Kilometres", "uMi": "Miles", "lStats": "Stats on poster \u003cspan style=\"font-weight:400;color:var(--mut)\">· pick up to 4\u003c/span>", "s_dist": "Total distance", "s_runs": "Runs", "s_time": "Running time", "s_long": "Longest run", "s_pace": "Average pace", "s_days": "Active days", "s_avg": "Average run", "s_elev": "Elevation gain", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use Strava’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange"}};
+const L={"en": {"fork": "Forked from <a href=\"https://github.com/xraaan123/running-recap\">xraaan123/running-recap</a>", "sub": "Turn your Strava or Apple Health export into a poster of every route you ran this year.", "s1": "Your Strava or Apple Health file", "how": "No file yet? Get it from Strava", "h1": "Open <a href=\"https://www.strava.com\">strava.com</a> in a <b>web browser</b> (Chrome, Safari) and log in. <b>The Strava app can’t do this</b> because the menu only exists on the website. On a phone, if the link jumps into the app, long-press it and choose to open it in the browser.", "h2": "Click your profile photo (top right), then go to <b>Settings</b> and <b>My Account</b>.", "h3": "Find <b>Download or Delete Your Account</b> and click <b>Get Started</b>.", "h4": "Under Download Request, click <b>Request Your Archive</b>. \u003cspan class=\"warn\">Don’t click Request Account Deletion, that deletes your account.\u003c/span>", "h5": "Wait for Strava’s email (a few minutes to a few hours), then use its link to download <b>export_….zip</b>.", "h6": "Come back here, click <b>Choose your export ZIP</b> below and pick that file. No need to unzip it.", "howp": "Can’t find the email? Check Spam or Promotions.", "dropb": "Choose your export ZIP", "drops": "Click to choose, or drag the file here. Strava or Apple Health ZIP, no need to unzip (.gpx .tcx .fit .gz and Apple’s export.xml work too).", "note": "Files are read in this browser only and never uploaded. Only runs count (Run, Trail Run, Virtual Run). Works offline after your first visit.", "s2": "Customize", "lTitle": "Poster title", "lName": "Name on poster", "lYear": "Year", "lUnits": "Units", "uKm": "Kilometres", "uMi": "Miles", "lStats": "Stats on poster \u003cspan style=\"font-weight:400;color:var(--mut)\">· pick up to 4\u003c/span>", "s_dist": "Total distance", "s_runs": "Runs", "s_time": "Running time", "s_long": "Longest run", "s_pace": "Average pace", "s_days": "Active days", "s_avg": "Average run", "s_elev": "Elevation gain", "lSize": "Size", "raceHint": "Click a run to mark it as a race. Races are pre-picked from activity names.", "lRn": "Race names and finish times", "rnHint": "Edit names and finish times. Leave blank to use the export’s (finish time is moving time).", "cap": "Sample data. Add your file to see your own poster.", "dl": "Save as PNG", "dlmsg": "On a phone, long-press the image to save it. On a computer, right-click it and choose Save image.", "phName": "Your name", "phSearch": "Search name or date, e.g. 17/10, Oct, 2026-10-17", "alt": "Running Recap poster", "noDecomp": "This browser can’t unzip files. Try a recent Chrome or Safari.", "notZip": "{0} is not a ZIP file", "zipUnsup": "This kind of ZIP isn’t supported yet", "fitBad": "Invalid FIT file", "opening": "Opening file…", "noRunFiles": "No run activities found. Try the ZIP from Strava or Apple Health.", "reading": "Reading activity {0} / {1}", "noRuns": "Files read, but no runs found", "found": "Found {0} runs", "bad": " ({0} files unreadable)", "readFail": "Couldn’t read the file", "empty": "No activities", "ariaName": "Race name for {0}", "ariaTime": "Finish time for {0}", "saved": "Saved", "declined": "Save cancelled", "saveFail": "Couldn’t save. Long-press or right-click the image to save it instead.", "copy": "Copy image", "copied": "Copied. Open your IG Story and paste it.", "copyFail": "Couldn’t copy. Try Save as PNG instead.", "tipClear": "Transparent: tap Copy image, then paste it into your IG Story as a sticker on your photo. Dark photo: white text. Bright photo (sky, beach, snow): black. Photo that is bright in parts and dark in others: orange.", "themeHint": "Pick <b>Transparent</b> for a see-through background you can place on your own photo in an IG Story.", "lInk": "Text colour \u003cspan style=\"font-weight:400;color:var(--mut)\">· dark photo: white, bright: black, mixed: orange\u003c/span>", "inkLight": "White", "inkDark": "Black", "inkOrange": "Orange", "howA": "Using Apple Health (Apple Watch) instead?", "a1": "On your iPhone, open the <b>Health</b> app and tap your profile picture (top right).", "a2": "Scroll down and tap <b>Export All Health Data</b>, then <b>Export</b>. This can take a few minutes.", "a3": "Save <b>export.zip</b> to Files (or AirDrop it to your computer).", "a4": "Come back here, click <b>Choose your export ZIP</b> below and pick that file. No need to unzip it.", "howAp": "Only the workouts and their routes are read; the rest of your health data is skipped. A large export can take a minute to scan.", "scanning": "Scanning Apple Health data… {0}%", "runAm": "Morning Run", "runNoon": "Lunch Run", "runPm": "Afternoon Run", "runEve": "Evening Run", "runNight": "Night Run"}};
 const t=(k,...a)=>(L.en[k]??k).replace(/\{(\d)\}/g,(_,i)=>a[i]);
 const E=(k,...a)=>Object.assign(new Error(k),{k,a});
 let W=1080,H=1350;const SIZES={post:{label:'Post 4:5',w:1080,h:1350,t:0,b:0},story:{label:'Story 9:16',w:1080,h:1920,t:60,b:70},square:{label:'Square 1:1',w:1080,h:1080,t:0,b:0,maxR:8}};let size='post';
@@ -264,16 +274,25 @@ async function zipEntries(f){
     if(comp===0xFFFFFFFF){comp=Number(cv.getBigUint64(q,true));q+=8}
     if(lo===0xFFFFFFFF)lo=Number(cv.getBigUint64(q,true))}
    x+=4+s}
-  out.push({name,m,comp,lo});p+=46+nl+xl+cl;
+  out.push({name,m,comp,unc,lo});p+=46+nl+xl+cl;
  }
  return out;
 }
-async function zipRead(f,en){
+async function zipBlob(f,en){
  const h=await bytes(f,en.lo,en.lo+30),hv=new DataView(h.buffer);
- const s=en.lo+30+hv.getUint16(26,true)+hv.getUint16(28,true),b=f.slice(s,s+en.comp);
- if(en.m===0)return new Uint8Array(await b.arrayBuffer());
- if(en.m===8)return inflate(b,'deflate-raw');
- throw E('zipUnsup');
+ const s=en.lo+30+hv.getUint16(26,true)+hv.getUint16(28,true);
+ if(en.m!==0&&en.m!==8)throw E('zipUnsup');
+ return f.slice(s,s+en.comp);
+}
+async function zipRead(f,en){
+ const b=await zipBlob(f,en);
+ return en.m===0?new Uint8Array(await b.arrayBuffer()):inflate(b,'deflate-raw');
+}
+/* a stream of the entry's bytes, for files too big to hold in memory (Apple Health's export.xml) */
+async function zipStream(f,en){
+ const b=await zipBlob(f,en);if(en.m===0)return b.stream();
+ if(typeof DecompressionStream==='undefined')throw E('noDecomp');
+ return b.stream().pipeThrough(new DecompressionStream('deflate-raw'));
 }
 
 /* ---------- activity parsers ---------- */
@@ -387,6 +406,52 @@ function csvMeta(text){
  });
 }
 
+/* ---------- apple health ---------- */
+/* export.xml runs to gigabytes, so it is read as a stream and only the running <Workout> blocks are kept.
+   Returns null when the file is not a Health export. A workout that has not closed after AP_MAX characters is
+   dropped, so a broken file cannot grow the buffer without end. */
+const AP_MAX=4194304;
+async function appleScan(stream,total,tick){
+ const rd=stream.getReader(),td=new TextDecoder(),out=[];let buf='',n=0,ok=false,last=0;
+ for(;;){
+  const{value,done}=await rd.read();if(done)break;
+  n+=value.length;buf+=td.decode(value,{stream:true});
+  if(!ok){if(buf.includes('<HealthData'))ok=true;else if(n>262144){rd.cancel();return null}else continue}
+  for(;;){
+   const i=buf.indexOf('<Workout ');if(i<0){buf=buf.slice(-8);break}
+   const g=buf.indexOf('>',i);if(g<0){buf=buf.length-i>AP_MAX?'':buf.slice(i);break}
+   let e=g+1;if(buf[g-1]!=='/'){e=buf.indexOf('</Workout>',g);if(e<0){buf=buf.length-i>AP_MAX?'':buf.slice(i);break}e+=10}
+   if(buf.slice(i,g).includes('ActivityTypeRunning"'))out.push(buf.slice(i,e));
+   buf=buf.slice(e);
+  }
+  if(n-last>33554432){last=n;tick(total?Math.min(1,n/total):0);await new Promise(r=>setTimeout(r))}
+ }
+ return ok?out:null;
+}
+const AP_LEN={__proto__:null,mi:1609.344,km:1000,m:1,cm:.01,ft:.3048,yd:.9144},AP_SEC={__proto__:null,min:60,s:1,hr:3600};
+const apDate=s=>{const d=new Date(String(s||'').replace(/^(\S+) (\S+) ([+-]\d\d)(\d\d)$/,'$1T$2$3:$4'));return isNaN(d)?null:d};
+/* one <Workout> block -> the same fields csvMeta gives; Apple has no activity names, so the time of day stands in */
+function appleRun(w){
+ const head=w.slice(0,w.indexOf('>')),at=(s,k)=>{const m=new RegExp('\\b'+k+'="([^"]*)"').exec(s);return m?m[1]:null};
+ const len=(v,u)=>{const x=parseFloat(v),k=AP_LEN[u];return isFinite(x)&&x>0&&k?x*k:null};
+ const date=apDate(at(head,'startDate')),end=apDate(at(head,'endDate'));if(!date)return null;
+ const ds=/<WorkoutStatistics\b[^>]*DistanceWalkingRunning"[^>]*>/.exec(w);
+ const dist=(ds&&len(at(ds[0],'sum'),at(ds[0],'unit')))??len(at(head,'totalDistance'),at(head,'totalDistanceUnit'));
+ const du=parseFloat(at(head,'duration')),el=end?(end-date)/1000:null,secs=isFinite(du)&&du>=0?du*(AP_SEC[at(head,'durationUnit')]??60):el;
+ const ue=/key="HKElevationAscended" value="([\d.]+) ?(\w*)"/.exec(w),fr=/<FileReference path="([^"]+)"/.exec(w),h=date.getHours();
+ return{file:fr?fr[1].split('/').pop():'',type:'Run',name:t(h<4?'runNight':h<11?'runAm':h<14?'runNoon':h<18?'runPm':h<22?'runEve':'runNight'),
+  date,end:end||date,dist,wt:'',secs,el,up:ue?len(ue[1],ue[2]||'m'):null,ap:true};
+}
+/* the same run can be in Health twice (watch + an app that also writes workouts, or two export files): keep one per time span */
+function appleRuns(blocks){
+ const out=[];
+ for(const r of blocks.map(appleRun).filter(Boolean).sort((a,b)=>a.date-b.date)){
+  const p=out[out.length-1];
+  if(p&&r.date<p.end){if(!p.file&&r.file)out[out.length-1]=r}else out.push(r);
+ }
+ return out;
+}
+
 /* ---------- geometry ---------- */
 function hav(p){let d=0;for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,e]=p[i],r=Math.PI/180,
  x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((e-b)*r/2)**2;d+=12742000*Math.asin(Math.sqrt(x))}return d}
@@ -410,18 +475,22 @@ const prog=f=>{$('#bar').hidden=f===null;if(f!==null)$('#bar i').style.width=(f*
 async function load(files){
  try{
   status(()=>t('opening'));prog(0);
-  let csv=null;const jobs=[];
+  let csv=null;const jobs=[],ap=[];
+  const scan=async(st,sz)=>{const r=await appleScan(st,sz,f=>{const p=Math.round(f*100);status(()=>t('scanning',p));prog(f)});prog(0);if(r)for(const w of r)ap.push(w)};
   for(const f of files){
    if(/\.zip$/i.test(f.name)){
     for(const en of await zipEntries(f)){
      if(/(^|\/)activities\.csv$/i.test(en.name))csv=new TextDecoder().decode(await zipRead(f,en));
      else if(/(^|\/)activities\/[^/]+\.(gpx|tcx|fit)(\.gz)?$/i.test(en.name))jobs.push({key:en.name.split('/').pop(),get:()=>zipRead(f,en)});
+     else if(/(^|\/)workout-routes\/[^/]+\.gpx$/i.test(en.name))jobs.push({key:en.name.split('/').pop(),ap:true,get:()=>zipRead(f,en)});
+     else if(/^[^/]*\/?[^/]+\.xml$/i.test(en.name)&&!/_cda\.xml$|^__MACOSX/i.test(en.name))await scan(await zipStream(f,en),en.unc);
     }
    }else if(/activities\.csv$/i.test(f.name))csv=await f.text();
-   else if(/\.(gpx|tcx|fit)(\.gz)?$/i.test(f.name))jobs.push({key:f.name,get:async()=>new Uint8Array(await f.arrayBuffer())});
+   else if(/\.xml$/i.test(f.name))await scan(f.stream(),f.size);
+   else if(/\.(gpx|tcx|fit)(\.gz)?$/i.test(f.name))jobs.push({key:f.name,ap:/^route_.*\.gpx$/i.test(f.name),get:async()=>new Uint8Array(await f.arrayBuffer())});
   }
-  const meta=csv?csvMeta(csv):[],byFile=new Map(meta.filter(m=>m.file).map(m=>[m.file,m]));
-  const todo=jobs.filter(j=>{const m=byFile.get(j.key);return!m||RUN_RE.test(m.type)});
+  const apm=appleRuns(ap),meta=(csv?csvMeta(csv):[]).concat(apm),byFile=new Map(meta.filter(m=>m.file).map(m=>[m.file,m]));
+  const todo=jobs.filter(j=>{const m=byFile.get(j.key);return m?RUN_RE.test(m.type):!(j.ap&&apm.length)});
   if(!todo.length&&!meta.some(m=>RUN_RE.test(m.type)))throw E('noRunFiles');
   const out=[],used=new Set();let bad=0;
   for(let i=0;i<todo.length;i++){
@@ -433,7 +502,7 @@ async function load(files){
     const r=k.endsWith('.fit')?parseFIT(b):(t=>k.endsWith('.gpx')?parseGPX(t):parseTCX(t))(new TextDecoder().decode(b));
     if(!m&&r.sport&&!/^\d+$/.test(r.sport)&&!RUN_RE.test(r.sport))continue;
     used.add(j.key);
-    const date=r.start||m?.date;if(!date)continue;
+    const date=(m?.ap&&m.date)||r.start||m?.date;if(!date)continue;
     const name=m?.name||r.name||'';
     out.push({date,name,auto:raceGuess(name,m?.wt),dist:m?.dist||r.dist||hav(r.pts),secs:m?.secs??r.secs??0,el:m?.el??r.el??r.secs??null,up:m?.up??r.up??null,shape:shape(r.pts)});
    }catch(e){bad++}

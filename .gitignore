@@ -2,6 +2,7 @@ node_modules/
 .vercel/
 .DS_Store
 tools/export_test.zip
+tools/health_test.zip
 *.png
 !og.png
 !icon-*.png

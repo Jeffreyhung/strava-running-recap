@@ -1,12 +1,14 @@
 # Running Recap
 
-Turn your Strava export into a year-in-running poster: every run's route shape, your pick of stats (distance, runs, time, longest run, pace, active days, average run, elevation) in km or miles, race days with finish times, and monthly mileage. Files are read in the browser only.
+Turn your Strava or Apple Health export into a year-in-running poster: every run's route shape, your pick of stats (distance, runs, time, longest run, pace, active days, average run, elevation) in km or miles, race days with finish times, and monthly mileage. Files are read in the browser only.
 
 ## Use
 
 1. On strava.com (in a browser, not the app): Settings → My Account → Download or Delete Your Account → Get Started → Request Your Archive.
 2. Download `export_….zip` from Strava's email.
 3. Open the site and pick the ZIP (no need to unzip).
+
+Apple Health instead: on your iPhone, Health app → profile picture → Export All Health Data, then pick that `export.zip` here.
 
 ## Develop
 
